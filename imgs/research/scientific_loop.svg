@@ -1,33 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 410" width="360" height="410" role="img" aria-hidden="true" focusable="false">
-<style>text{font-family:Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;}</style>
-<rect x="64" y="36" width="210" height="40" rx="5" fill="#ffffff" stroke="#e5e7eb"/>
-<text x="169.0" y="60.0" font-size="11.5" font-weight="600" fill="#1f2937" text-anchor="middle">Hypothesis</text>
-<line x1="169.0" y1="78" x2="169.0" y2="86" stroke="#9ca3af" stroke-width="1.1"/>
-<path d="M169.0,92 L165.4,85.5 L172.6,85.5 Z" fill="#9ca3af"/>
-<circle cx="252" cy="51.0" r="3.2" fill="none" stroke="#8c1515" stroke-width="1.2"/>
-<path d="M246.5,61.5 A6.2,6.2 0 0 1 257.5,61.5" fill="none" stroke="#8c1515" stroke-width="1.2"/>
-<rect x="64" y="93" width="210" height="40" rx="5" fill="#ffffff" stroke="#e5e7eb"/>
-<text x="169.0" y="117.0" font-size="11.5" font-weight="600" fill="#1f2937" text-anchor="middle">Experiment design</text>
-<line x1="169.0" y1="135" x2="169.0" y2="143" stroke="#9ca3af" stroke-width="1.1"/>
-<path d="M169.0,149 L165.4,142.5 L172.6,142.5 Z" fill="#9ca3af"/>
-<rect x="64" y="150" width="210" height="40" rx="5" fill="#ffffff" stroke="#e5e7eb"/>
-<text x="169.0" y="174.0" font-size="11.5" font-weight="600" fill="#1f2937" text-anchor="middle">Computation &amp; experiment</text>
-<line x1="169.0" y1="192" x2="169.0" y2="200" stroke="#9ca3af" stroke-width="1.1"/>
-<path d="M169.0,206 L165.4,199.5 L172.6,199.5 Z" fill="#9ca3af"/>
-<rect x="64" y="207" width="210" height="40" rx="5" fill="#ffffff" stroke="#e5e7eb"/>
-<text x="169.0" y="231.0" font-size="11.5" font-weight="600" fill="#1f2937" text-anchor="middle">Evidence</text>
-<line x1="169.0" y1="249" x2="169.0" y2="257" stroke="#9ca3af" stroke-width="1.1"/>
-<path d="M169.0,263 L165.4,256.5 L172.6,256.5 Z" fill="#9ca3af"/>
-<circle cx="252" cy="222.0" r="3.2" fill="none" stroke="#8c1515" stroke-width="1.2"/>
-<path d="M246.5,232.5 A6.2,6.2 0 0 1 257.5,232.5" fill="none" stroke="#8c1515" stroke-width="1.2"/>
-<rect x="64" y="264" width="210" height="40" rx="5" fill="#ffffff" stroke="#e5e7eb"/>
-<text x="169.0" y="288.0" font-size="11.5" font-weight="600" fill="#1f2937" text-anchor="middle">Analysis &amp; modeling</text>
-<path d="M169.0,304 L169.0,322 Q169.0,330 161.0,330 L46,330 Q38,330 38,322 L38,44 Q38,36 46,36 L56,36" fill="none" stroke="#8c1515" stroke-width="1.3"/>
-<path d="M64,36 L56,32.2 L56,39.8 Z" fill="#8c1515"/>
-<text x="26" y="185" font-size="9" font-weight="600" letter-spacing="0.8" fill="#8c1515" text-anchor="middle" transform="rotate(-90 26 185)">REVISE HYPOTHESIS</text>
-<path d="M288,40 Q296,40 296,48 L296,292 Q296,300 288,300" fill="none" stroke="#2e5090" stroke-width="1.2"/>
-<text x="312" y="178" font-size="9.5" font-weight="600" letter-spacing="0.6" fill="#2e5090" text-anchor="middle" transform="rotate(-90 312 178)">AI SCIENTIFIC AGENT &#183; TEST-TIME COMPUTE</text>
-<circle cx="24" cy="367" r="3.2" fill="none" stroke="#8c1515" stroke-width="1.2"/>
-<path d="M18.5,377.5 A6.2,6.2 0 0 1 29.5,377.5" fill="none" stroke="#8c1515" stroke-width="1.2"/>
-<text x="40" y="375" font-size="9.5" fill="#6b7280">human scientist &#8212; sets direction, validates evidence</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 372" width="360" height="372" role="img" aria-hidden="true" focusable="false">
+<style>text{font-family:Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;} .serif{font-family:Georgia, 'Times New Roman', serif;}</style>
+<circle cx="76" cy="44" r="4.5" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="92" y="48" font-size="11.5" font-weight="500" fill="#1f2937" text-anchor="start">Hypothesis</text>
+<line x1="76" y1="53" x2="76" y2="87" stroke="#d1d5db" stroke-width="1.1"/>
+<path d="M76,93 L72.6,87 L79.4,87 Z" fill="#d1d5db"/>
+<circle cx="168.0" cy="40" r="2.8" fill="#6b7280"/><path d="M162.5,50 A5.5,5.5 0 0 1 173.5,50 Z" fill="#6b7280"/>
+<circle cx="76" cy="100" r="4.5" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="92" y="104" font-size="11.5" font-weight="500" fill="#1f2937" text-anchor="start">Experiment design</text>
+<line x1="76" y1="109" x2="76" y2="143" stroke="#d1d5db" stroke-width="1.1"/>
+<path d="M76,149 L72.6,143 L79.4,143 Z" fill="#d1d5db"/>
+<circle cx="76" cy="156" r="4.5" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="92" y="160" font-size="11.5" font-weight="500" fill="#1f2937" text-anchor="start">Computation &amp; experiment</text>
+<line x1="76" y1="165" x2="76" y2="199" stroke="#d1d5db" stroke-width="1.1"/>
+<path d="M76,205 L72.6,199 L79.4,199 Z" fill="#d1d5db"/>
+<circle cx="76" cy="212" r="4.5" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="92" y="216" font-size="11.5" font-weight="500" fill="#1f2937" text-anchor="start">Evidence</text>
+<line x1="76" y1="221" x2="76" y2="255" stroke="#d1d5db" stroke-width="1.1"/>
+<path d="M76,261 L72.6,255 L79.4,255 Z" fill="#d1d5db"/>
+<circle cx="154.8" cy="208" r="2.8" fill="#6b7280"/><path d="M149.3,218 A5.5,5.5 0 0 1 160.3,218 Z" fill="#6b7280"/>
+<circle cx="76" cy="268" r="4.5" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="92" y="272" font-size="11.5" font-weight="500" fill="#1f2937" text-anchor="start">Analysis &amp; modeling</text>
+<path d="M76,277 L76,296 Q76,304 68,304 L44,304 Q36,304 36,296 L36,52 Q36,44 44,44 L64,44" fill="none" stroke="#6b7280" stroke-width="1.2"/>
+<path d="M70,44 L64,40.6 L64,47.4 Z" fill="#6b7280"/>
+<text x="24" y="174" font-size="8.5" font-weight="600" letter-spacing="1.1" fill="#6b7280" text-anchor="middle" transform="rotate(-90 24 174)">REVISE</text>
+<path d="M286,36 Q296,36 296,46 L296,266 Q296,276 286,276" fill="none" stroke="#8c1515" stroke-width="1.4"/>
+<text x="314" y="156" font-size="9" font-weight="600" letter-spacing="0.9" fill="#8c1515" text-anchor="middle" transform="rotate(-90 314 156)">AI SCIENTIFIC AGENT · TEST-TIME COMPUTE</text>
+<line x1="18" y1="330" x2="342" y2="330" stroke="#e5e7eb"/>
+<circle cx="26.0" cy="348" r="2.8" fill="#6b7280"/><path d="M20.5,358 A5.5,5.5 0 0 1 31.5,358 Z" fill="#6b7280"/>
+<text x="40" y="356" font-size="9.5" fill="#6b7280" text-anchor="start">human scientist: sets direction, validates evidence</text>
 </svg>

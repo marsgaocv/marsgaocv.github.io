@@ -5,8 +5,6 @@
     --color-primary-light: #f5e6e6;
     --color-accent: #2e5090;        /* Complementary deep blue for links */
     --color-accent-light: #e8ecf5;
-    --color-accent-3: #2f6e51;      /* Deep forest green, third research pillar */
-    --color-accent-3-light: #e8f1ec;
     --color-text: #1f2937;          /* Near black */
     --color-text-secondary: #6b7280; /* Medium gray */
     --color-text-light: #9ca3af;    /* Light gray */
@@ -729,12 +727,9 @@ h2 + p:last-of-type {
 }
 
 /* Understand · Generalize · Discover — three parallel directions.
-   Each pillar gets its own accent color (red / blue / green) that carries
-   through the arc-nav card, the section number, the accent bar, and the
-   figure frame — see the --pillar-color / --pillar-tint scoping below. */
-.research-page #understand  { --pillar-color: var(--color-primary);   --pillar-tint: var(--color-primary-light); }
-.research-page #generalize  { --pillar-color: var(--color-accent);    --pillar-tint: var(--color-accent-light); }
-.research-page #discover    { --pillar-color: var(--color-accent-3);  --pillar-tint: var(--color-accent-3-light); }
+   All three share one accent (cardinal) so color marks emphasis, not section;
+   the figures follow the same rule: grayscale ink, cardinal for the key idea. */
+.research-page .research-direction { --pillar-color: var(--color-primary); }
 
 .research-arc {
     display: grid;
@@ -788,21 +783,13 @@ h2 + p:last-of-type {
     color: var(--color-text-secondary);
 }
 
-.research-arc-item:nth-child(1):hover { background: var(--color-primary-light); border-color: var(--color-primary); }
-.research-arc-item:nth-child(1):hover .research-arc-icon,
-.research-arc-item:nth-child(1):hover .research-arc-label { color: var(--color-primary); }
-
-.research-arc-item:nth-child(2):hover { background: var(--color-accent-light); border-color: var(--color-accent); }
-.research-arc-item:nth-child(2):hover .research-arc-icon,
-.research-arc-item:nth-child(2):hover .research-arc-label { color: var(--color-accent); }
-
-.research-arc-item:nth-child(3):hover { background: var(--color-accent-3-light); border-color: var(--color-accent-3); }
-.research-arc-item:nth-child(3):hover .research-arc-icon,
-.research-arc-item:nth-child(3):hover .research-arc-label { color: var(--color-accent-3); }
+.research-arc-item:hover { background: var(--color-bg); border-color: var(--color-primary); }
+.research-arc-item:hover .research-arc-icon,
+.research-arc-item:hover .research-arc-label { color: var(--color-primary); }
 
 /* Alternating text / figure sections.
    The heading owns its own grid row so the figure aligns against the body
-   text rather than against the eyebrow, and centres within it. */
+   text rather than against the eyebrow, and sits at the top of it. */
 .research-direction {
     display: grid;
     grid-template-columns: 1fr 40%;
@@ -850,9 +837,9 @@ h2 + p:last-of-type {
 
 .research-direction-figure {
     grid-area: fig;
-    align-self: center;
+    align-self: start;
     min-width: 0;
-    margin: 0;
+    margin: 0.4rem 0 0;
 }
 
 .research-direction-content p {
@@ -904,6 +891,18 @@ h2 + p:last-of-type {
     margin: 0;
 }
 
+.research-related-group {
+    display: block;
+    margin: 0.85rem 0 0.1rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.research-related-label + .research-related-group {
+    margin-top: 0.2rem;
+}
+
 .research-related li {
     padding: 0.28rem 0;
     font-size: 0.85rem;
@@ -927,10 +926,9 @@ h2 + p:last-of-type {
     width: 100%;
     height: auto;
     box-sizing: border-box;
-    padding: 0.75rem;
-    background-color: var(--pillar-tint, var(--color-bg));
+    padding: 1rem;
+    background-color: var(--color-bg);
     border: 1px solid var(--color-border);
-    border-left: 3px solid var(--pillar-color, var(--color-primary));
     border-radius: 6px;
 }
 
