@@ -716,236 +716,206 @@ h2 + p:last-of-type {
     100% { transform: scale(1); background: #fff; }
 }
 
-/* ─── Research page ─── */
+/* ─── Research page ───
+   One reading column, set like a paper: a numbered serif title, prose, a real
+   figure from the work with its caption, then a compact list of papers.
+   Cardinal is the only accent; figures are shown as published, unframed. */
+.research-page {
+    --research-measure: 42rem;
+}
+
+.research-intro,
+.research-toc,
+.research-direction > * {
+    max-width: var(--research-measure);
+}
+
 .research-intro {
-    text-align: left;
-    max-width: 46rem;
     margin: 0.9rem 0 0;
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.85;
     color: var(--color-text);
 }
 
-/* Understand · Generalize · Discover — three parallel directions.
-   All three share one accent (cardinal) so color marks emphasis, not section;
-   the figures follow the same rule: grayscale ink, cardinal for the key idea. */
-.research-page .research-direction { --pillar-color: var(--color-primary); }
-
-.research-arc {
+/* Contents: three numbered directions as plain text */
+.research-toc {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
-    max-width: 42rem;
-    margin: 2.25rem auto 0;
+    gap: 1.5rem;
+    margin: 2rem 0 0;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
 }
 
-.research-arc-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    text-decoration: none;
-    padding: 1.1rem 0.75rem 1rem;
-    background: var(--color-bg-subtle);
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-}
-
-.research-arc-item:hover,
-.research-arc-item:focus-visible {
-    text-decoration: none;
-    transform: translateY(-1px);
-}
-
-.research-arc-icon {
-    width: 22px;
-    height: 22px;
-    margin-bottom: 0.55rem;
-    color: var(--color-text-light);
-    transition: color 0.15s ease;
-}
-
-.research-arc-label {
-    display: block;
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+.research-toc a {
     color: var(--color-text);
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.5;
 }
 
-.research-arc-sub {
+.research-toc a:hover {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.research-toc-sub {
     display: block;
-    margin-top: 0.3rem;
-    font-size: 0.76rem;
-    line-height: 1.45;
+    font-weight: 400;
+    font-size: 0.8rem;
     color: var(--color-text-secondary);
 }
 
-.research-arc-item:hover { background: var(--color-bg); border-color: var(--color-primary); }
-.research-arc-item:hover .research-arc-icon,
-.research-arc-item:hover .research-arc-label { color: var(--color-primary); }
+.research-num {
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+    margin-right: 0.45rem;
+}
 
-/* Alternating text / figure sections.
-   The heading owns its own grid row so the figure aligns against the body
-   text rather than against the eyebrow, and sits at the top of it. */
+/* Sections */
 .research-direction {
-    display: grid;
-    grid-template-columns: 1fr 40%;
-    grid-template-areas:
-        "head ."
-        "body fig";
-    column-gap: 3rem;
-    padding: 3rem 0;
-    border-bottom: 1px solid var(--color-border);
+    padding: 3.25rem 0 0.5rem;
     scroll-margin-top: 4rem;
 }
 
-.research-direction:last-of-type {
-    border-bottom: none;
-    padding-bottom: 1rem;
-}
-
-.research-direction--reverse {
-    grid-template-columns: 40% 1fr;
-    grid-template-areas:
-        ".   head"
-        "fig body";
-}
-
-.research-direction-head {
-    grid-area: head;
-    text-align: left;
-}
-
-.research-direction-head::before {
-    content: "";
-    display: block;
-    width: 2.5rem;
-    height: 3px;
-    margin-bottom: 0.9rem;
-    background: var(--pillar-color, var(--color-primary));
-    border-radius: 2px;
-}
-
-.research-direction-content {
-    grid-area: body;
-    min-width: 0;
-    text-align: left;
-}
-
-.research-direction-figure {
-    grid-area: fig;
-    align-self: start;
-    min-width: 0;
-    margin: 0.4rem 0 0;
-}
-
-.research-direction-content p {
-    font-size: 0.93rem;
-    line-height: 1.8;
-}
-
-.research-direction h2 {
-    margin-top: 0.4rem;
-    margin-bottom: 1rem;
-    line-height: 1.4;
-    font-family: var(--font-serif);
-    letter-spacing: -0.01em;
+.research-direction + .research-direction {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
 }
 
 .research-eyebrow {
     margin: 0;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-text-light);
-}
-
-.research-num {
-    color: var(--pillar-color, var(--color-primary));
-    margin-right: 0.5rem;
-}
-
-/* Links to my own work */
-.research-related {
-    margin-top: 1.5rem;
-    text-align: left;
-}
-
-.research-related-label {
-    display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--color-text-light);
 }
 
-.research-related ul {
-    list-style: none;
+.research-page .research-direction h2 {
+    display: block;
+    margin: 0.35rem 0 1.1rem;
     padding: 0;
-    margin: 0;
+    border: none;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+}
+
+.research-direction p {
+    font-size: 0.95rem;
+    line-height: 1.85;
+}
+
+/* Figures: as published, at column width or wider */
+.research-figure {
+    margin: 2rem 0 0;
+}
+
+.research-direction > .research-figure--wide {
+    max-width: 100%;
+}
+
+.research-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.research-panels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+
+.research-panels span {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+}
+
+.research-caption {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+}
+
+.research-caption a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 2px;
+}
+
+.research-caption a:hover {
+    color: var(--color-primary);
+    text-decoration-color: currentColor;
+}
+
+.research-caption b {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+/* Related work as a short bibliography */
+.research-related {
+    margin-top: 2rem;
+}
+
+.research-related-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
 }
 
 .research-related-group {
     display: block;
-    margin: 0.85rem 0 0.1rem;
-    font-size: 0.78rem;
-    font-weight: 600;
+    margin: 0.9rem 0 0.15rem;
+    font-size: 0.82rem;
+    font-style: italic;
     color: var(--color-text-secondary);
 }
 
-.research-related-label + .research-related-group {
-    margin-top: 0.2rem;
+.research-related ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.3rem 0 0;
 }
 
 .research-related li {
-    padding: 0.28rem 0;
-    font-size: 0.85rem;
-    line-height: 1.6;
+    padding: 0.2rem 0;
+    font-size: 0.87rem;
+    line-height: 1.55;
 }
 
 .research-related li a {
-    font-weight: 500;
+    color: var(--color-text);
+}
+
+.research-related li a:hover {
+    color: var(--color-primary);
 }
 
 .research-related-venue {
-    display: block;
+    margin-left: 0.4rem;
     font-size: 0.78rem;
-    font-style: italic;
     color: var(--color-text-light);
+    white-space: nowrap;
 }
 
-/* Conceptual figures */
-.research-direction-figure img {
-    display: block;
-    width: 100%;
-    height: auto;
-    box-sizing: border-box;
-    padding: 1rem;
-    background-color: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-}
-
-.research-caption {
-    margin-top: 0.65rem;
-    text-align: left;
-    font-size: 0.78rem;
-    line-height: 1.55;
-    color: var(--color-text-light);
-}
-
-/* Closing block after the three directions */
 .research-outro {
-    margin-top: 0.5rem;
-    padding-top: 1.75rem;
+    max-width: var(--research-measure);
+    margin-top: 3rem;
+    padding-top: 1.5rem;
     border-top: 1px solid var(--color-border);
-    text-align: center;
 }
 
 .research-outro p {
@@ -954,47 +924,30 @@ h2 + p:last-of-type {
 }
 
 @media screen and (max-width: 768px) {
-    .research-direction,
-    .research-direction--reverse {
+    .research-toc {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas:
-            "head"
-            "body"
-            "fig";
-        padding: 2.25rem 0;
+        gap: 0.6rem;
     }
 
-    .research-direction-figure {
-        align-self: stretch;
-        margin-top: 1.75rem;
+    .research-direction {
+        padding-top: 2.5rem;
     }
 
-    .research-arc {
+    .research-panels {
         gap: 0.6rem;
     }
 }
 
 @media screen and (max-width: 480px) {
-    .research-arc {
-        gap: 0.4rem;
+    .research-panels {
+        grid-template-columns: 1fr 1fr;
     }
 
-    .research-arc-item {
-        padding: 0.75rem 0.4rem 0.65rem;
+    .research-panels > div:last-child {
+        grid-column: 1 / -1;
     }
 
-    .research-arc-icon {
-        width: 18px;
-        height: 18px;
-        margin-bottom: 0.4rem;
-    }
-
-    .research-arc-label {
-        font-size: 0.74rem;
-        letter-spacing: 0.08em;
-    }
-
-    .research-arc-sub {
-        font-size: 0.71rem;
+    .research-related-venue {
+        white-space: normal;
     }
 }

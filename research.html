@@ -29,232 +29,172 @@
     <p class="research-intro">
         My research asks how AI can turn complex scientific observations into reliable models, keep
         those models trustworthy when the physical world changes, and eventually take part in the
-        scientific discovery loop itself. The work spans deep learning and scientific domains
-        including biology, physiology and healthcare, physics, astronomy, and complex spatiotemporal
-        systems, and it returns throughout to the same concerns: prediction, interpretability,
-        robustness and stability, uncertainty, and generalization beyond the training distribution.
+        scientific discovery loop itself. Across biology, physiology, physics, astronomy, and
+        complex spatiotemporal systems, the same concerns recur: prediction, interpretability,
+        robustness, uncertainty, and generalization beyond the training distribution.
     </p>
 
-    <nav class="research-arc" aria-label="Research directions">
-        <a class="research-arc-item" href="#understand">
-            <svg class="research-arc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="6.5" />
-                <line x1="20" y1="20" x2="15.4" y2="15.4" />
-                <circle cx="10.5" cy="10.5" r="2.1" />
-            </svg>
-            <span class="research-arc-label">Understand</span>
-            <span class="research-arc-sub">scientific data</span>
-        </a>
-        <a class="research-arc-item" href="#generalize">
-            <svg class="research-arc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 12a8 8 0 0 1 13.66-5.66L20 8.7" />
-                <path d="M20 4v4.7h-4.7" />
-                <path d="M20 12a8 8 0 0 1-13.66 5.66L4 15.3" />
-                <path d="M4 20v-4.7h4.7" />
-            </svg>
-            <span class="research-arc-label">Generalize</span>
-            <span class="research-arc-sub">test-time learning</span>
-        </a>
-        <a class="research-arc-item" href="#discover">
-            <svg class="research-arc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3.5c-3.3 0-6 2.6-6 5.9 0 2.2 1.2 3.5 2.2 4.5.7.7 1.1 1.2 1.1 1.9v1h5.4v-1c0-.7.4-1.2 1.1-1.9 1-1 2.2-2.3 2.2-4.5 0-3.3-2.7-5.9-6-5.9Z" />
-                <line x1="9.5" y1="19.5" x2="14.5" y2="19.5" />
-                <line x1="10.2" y1="21.6" x2="13.8" y2="21.6" />
-            </svg>
-            <span class="research-arc-label">Discover</span>
-            <span class="research-arc-sub">scientific discovery</span>
-        </a>
+    <nav class="research-toc" aria-label="Research directions">
+        <a href="#understand"><span class="research-num">01</span>Understand<span class="research-toc-sub">learning from scientific data</span></a>
+        <a href="#generalize"><span class="research-num">02</span>Generalize<span class="research-toc-sub">learning at test time</span></a>
+        <a href="#discover"><span class="research-num">03</span>Discover<span class="research-toc-sub">AI in the discovery loop</span></a>
     </nav>
 
     <!-- ─── 01 ─── -->
     <section class="research-direction" id="understand">
-        <header class="research-direction-head">
-            <p class="research-eyebrow"><span class="research-num">01</span> Understand</p>
-            <h2>Learning and Discovery from Complex Scientific Data</h2>
-        </header>
+        <p class="research-eyebrow"><span class="research-num">01</span>Understand</p>
+        <h2>Learning and Discovery from Complex Scientific Data</h2>
 
-        <div class="research-direction-content">
-            <p>
-                Modern science produces data from expensive experiments that are increasingly rich and high-dimensional. 
-                One important goal of my research is to develop methods to uncover the underlying structure behind it: latent
-                structures, governing equations, and their mechanisms.
-            </p>
-            <p>
-                I work on problems across biology, physiology, physics, astronomy, healthcare, and
-                other domains where recovering even one additional organizing principle carries real
-                scientific value. In these settings, a scientific model should also be interpretable, stable under perturbation, robust to
-                imperfect measurement, and able to generalize beyond the conditions on which it was
-                trained.
-            </p>
+        <p>
+            Modern science produces data from expensive experiments that are increasingly rich and high-dimensional.
+            One important goal of my research is to develop methods to uncover the underlying structure behind it: latent
+            structures, governing equations, and their mechanisms.
+        </p>
+        <p>
+            I work on problems across biology, physiology, physics, astronomy, healthcare, and
+            other domains where recovering even one additional organizing principle carries real
+            scientific value. In these settings, a scientific model should also be interpretable, stable under perturbation, robust to
+            imperfect measurement, and able to generalize beyond the conditions on which it was
+            trained.
+        </p>
 
-            <div class="research-related">
-                <span class="research-related-label">Related work</span>
-                <span class="research-related-group">Model discovery and interpretability</span>
-                <ul>
-                    <li>
-                        <a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">Sparse identification of nonlinear dynamics and Koopman operators with Shallow Recurrent Decoder Networks</a>
-                        <span class="research-related-venue">PNAS</span>
-                    </li>
-                    <li>
-                        <a href="https://royalsocietypublishing.org/doi/10.1098/rspa.2023.0506">Bayesian autoencoders for data-driven discovery of coordinates, governing equations and fundamental constants</a>
-                        <span class="research-related-venue">Proc. R. Soc. A</span>
-                    </li>
-                    <li>
-                        <a href="https://doi.org/10.1098/rsta.2024.0586">T-SHRED: symbolic regression for regularization and model discovery with transformer shallow recurrent decoders</a>
-                        <span class="research-related-venue">Phil. Trans. R. Soc. A</span>
-                    </li>
-                    <li>
-                        <a href="https://arxiv.org/abs/2505.16058">Mesh-free sparse identification of nonlinear dynamics</a>
-                        <span class="research-related-venue">arXiv</span>
-                    </li>
-                    <li>
-                        <a href="https://arxiv.org/abs/2102.01432">Bayesian data-driven discovery of partial differential equations with variable coefficients</a>
-                        <span class="research-related-venue">arXiv</span>
-                    </li>
-                </ul>
-                <span class="research-related-group">Uncertainty quantification</span>
-                <ul>
-                    <li>
-                        <a href="https://arxiv.org/abs/2604.01305">UQ-SHRED: uncertainty quantification of shallow recurrent decoder networks for sparse sensing via engression</a>
-                        <span class="research-related-venue">Proc. R. Soc. A (accepted)</span>
-                    </li>
-                    <li>
-                        <a href="https://arxiv.org/abs/2301.12649">Convergence of uncertainty estimates in ensemble and Bayesian sparse model discovery</a>
-                        <span class="research-related-venue">arXiv</span>
-                    </li>
-                    <li>
-                        <a href="https://arxiv.org/abs/2105.11982">Quantifying uncertainty in deep spatiotemporal forecasting</a>
-                        <span class="research-related-venue">KDD</span>
-                    </li>
-                </ul>
+        <figure class="research-figure">
+            <div class="research-panels">
+                <div>
+                    <img src="imgs/research/sindy_shred_map_sensors.png" width="375" height="279"
+                         alt="Global sea-surface temperature map with three sensor locations marked by a circle, a square and a triangle." />
+                    <span>Three sensors</span>
+                </div>
+                <div>
+                    <img src="imgs/research/sindy_shred_recon.png" width="477" height="357"
+                         alt="Full global sea-surface temperature field reconstructed by SINDy-SHRED." />
+                    <span>Reconstructed field</span>
+                </div>
+                <div>
+                    <img src="imgs/research/sindy_shred_eqs.png" width="483" height="247"
+                         alt="Three discovered sparse latent equations: z1 dot = 4.7 z2 minus 2.4 z3; z2 dot = minus 3.1 z1 plus 3.3 z3; z3 dot = 2.7 z1 minus 5.6 z2." />
+                    <span>Discovered latent dynamics</span>
+                </div>
             </div>
-        </div>
-
-        <figure class="research-direction-figure">
-            <img src="imgs/research/scientific_data.svg" width="360" height="344"
-                 alt="Diagram: four kinds of scientific observation, cells and biology, physiology, spatiotemporal fields, and astronomy, feed a model built as an encoder, a latent state and a decoder. It branches into three parallel outputs: a forecast, governing equations, and an uncertainty band." />
             <figcaption class="research-caption">
-                Observations from different scientific domains are used to recover predictive models
-                together with the structure and the uncertainty behind them.
+                <b>Sea-surface temperature from three sensors.</b> SINDy-SHRED reconstructs the
+                global field from three sparse sensors and, in the same model, recovers a sparse and
+                interpretable system of equations for the latent dynamics.
+                From <a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">PNAS (2026)</a>.
             </figcaption>
         </figure>
+
+        <div class="research-related">
+            <span class="research-related-label">Related work</span>
+            <span class="research-related-group">Model discovery and interpretability</span>
+            <ul>
+                <li><a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">Sparse identification of nonlinear dynamics and Koopman operators with Shallow Recurrent Decoder Networks</a><span class="research-related-venue">PNAS</span></li>
+                <li><a href="https://royalsocietypublishing.org/doi/10.1098/rspa.2023.0506">Bayesian autoencoders for data-driven discovery of coordinates, governing equations and fundamental constants</a><span class="research-related-venue">Proc. R. Soc. A</span></li>
+                <li><a href="https://doi.org/10.1098/rsta.2024.0586">T-SHRED: symbolic regression for regularization and model discovery with transformer shallow recurrent decoders</a><span class="research-related-venue">Phil. Trans. R. Soc. A</span></li>
+                <li><a href="https://arxiv.org/abs/2505.16058">Mesh-free sparse identification of nonlinear dynamics</a><span class="research-related-venue">arXiv</span></li>
+                <li><a href="https://arxiv.org/abs/2102.01432">Bayesian data-driven discovery of partial differential equations with variable coefficients</a><span class="research-related-venue">arXiv</span></li>
+            </ul>
+            <span class="research-related-group">Uncertainty quantification</span>
+            <ul>
+                <li><a href="https://arxiv.org/abs/2604.01305">UQ-SHRED: uncertainty quantification of shallow recurrent decoder networks for sparse sensing via engression</a><span class="research-related-venue">Proc. R. Soc. A, accepted</span></li>
+                <li><a href="https://arxiv.org/abs/2301.12649">Convergence of uncertainty estimates in ensemble and Bayesian sparse model discovery</a><span class="research-related-venue">arXiv</span></li>
+                <li><a href="https://arxiv.org/abs/2105.11982">Quantifying uncertainty in deep spatiotemporal forecasting</a><span class="research-related-venue">KDD</span></li>
+            </ul>
+        </div>
     </section>
 
     <!-- ─── 02 ─── -->
-    <section class="research-direction research-direction--reverse" id="generalize">
-        <header class="research-direction-head">
-            <p class="research-eyebrow"><span class="research-num">02</span> Generalize</p>
-            <h2>Learning at Test Time</h2>
-        </header>
+    <section class="research-direction" id="generalize">
+        <p class="research-eyebrow"><span class="research-num">02</span>Generalize</p>
+        <h2>Learning at Test Time</h2>
 
-        <div class="research-direction-content">
-            <p>
-                A scientific model rarely meets the same system at deployment that it saw during
-                training. Physical parameters, forcing, boundary conditions, geometry, experimental
-                conditions, or patient-specific physiology may all differ. A model restricted to a
-                fixed pre-training model has to extrapolate across whatever shift separates the two, and its
-                accuracy can dramatically degrade in ways that are difficult to anticipate from training
-                data alone.
-            </p>
-            <p>
-                I study a different paradigm: use a small amount of evidence gathered from the system
-                at test time to infer what has changed, and adapt the model accordingly. This places
-                test-time learning alongside system identification, hybrid mechanistic&#8211;neural
-                modeling, and few-shot adaptation: related but distinct traditions, each answering part
-                of the question. The broader question I am after is what a scientific model
-                should infer or update at test time so that it remains reliable in a genuinely new
-                physical environment.
-            </p>
+        <p>
+            A scientific model rarely meets the same system at deployment that it saw during
+            training. Physical parameters, forcing, boundary conditions, geometry, experimental
+            conditions, or patient-specific physiology may all differ. A model restricted to a
+            fixed pre-training model has to extrapolate across whatever shift separates the two, and its
+            accuracy can dramatically degrade in ways that are difficult to anticipate from training
+            data alone.
+        </p>
+        <p>
+            I study a different paradigm: use a small amount of evidence gathered from the system
+            at test time to infer what has changed, and adapt the model accordingly. This places
+            test-time learning alongside system identification, hybrid mechanistic&#8211;neural
+            modeling, and few-shot adaptation: related but distinct traditions, each answering part
+            of the question. The broader question I am after is what a scientific model
+            should infer or update at test time so that it remains reliable in a genuinely new
+            physical environment.
+        </p>
 
-            <div class="research-related">
-                <span class="research-related-label">Related work</span>
-                <span class="research-related-group">Adapting to sparse measurements from a new system</span>
-                <ul>
-                    <li>
-                        <a href="https://openreview.net/pdf?id=C3bYCBrs45">SENDAI: a hierarchical sparse-measurement, efficient data assimilation framework</a>
-                        <span class="research-related-venue">ICML 2026</span>
-                    </li>
-                    <li>
-                        <a href="https://arxiv.org/abs/2607.03485">Data-driven discovery of multiscale power system oscillation governing equations using SINDy-SENDAI</a>
-                        <span class="research-related-venue">arXiv</span>
-                    </li>
-                    <li>
-                        <a href="https://arxiv.org/abs/2102.06684">DeepGLEAM: a hybrid mechanistic and deep learning model for COVID-19 forecasting</a>
-                        <span class="research-related-venue">arXiv &#183; an earlier look at coupling mechanistic structure with learned components</span>
-                    </li>
-                </ul>
-                <span class="research-related-group">Robustness through symmetry</span>
-                <ul>
-                    <li>
-                        <a href="https://openreview.net/pdf?id=yVkpxs77cD">Deformation robust roto-scale-translation equivariant CNNs</a>
-                        <span class="research-related-venue">TMLR</span>
-                    </li>
-                    <li>
-                        <a href="https://www.sciencedirect.com/science/article/pii/S0021999122002674">RotEqNet: rotation-equivariant network for fluid systems with symmetric high-order tensors</a>
-                        <span class="research-related-venue">J. Comput. Phys.</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <figure class="research-direction-figure">
-            <img src="imgs/research/test_time_learning.svg" width="360" height="444"
-                 alt="Diagram contrasting a frozen model with test-time adaptation. Training over many systems yields a prior scientific model. At deployment a new system provides a short context of observations, from which the shift in parameters is inferred and the model adapted. A trajectory plot shows the frozen model drifting away from the true system while the adapted model continues to track it." />
+        <figure class="research-figure research-figure--wide">
+            <img src="imgs/research/uq_shred_extrapolation.png" width="1600" height="564"
+                 alt="Two panels of temperature over time on 1D RDE data, with a dashed line at time 15 separating training from extrapolation. Left, UQ-SHRED: reconstructions from 1- to 4-layer LSTMs stay close together after the dashed line. Right, deterministic SHRED: the same models spread apart and spike after the dashed line." />
             <figcaption class="research-caption">
-                A model held fixed after training can drift as conditions change. A short context from
-                the new system makes it possible to infer the shift and correct for it.
+                <b>Past the edge of the training data.</b> To the right of the dashed line, models
+                extrapolate in time on 1D RDE data. UQ-SHRED (a) stays stable across encoder
+                depths, while deterministic SHRED (b) diverges: the kind of failure a model has to
+                anticipate once it leaves the conditions it was trained on.
+                From <a href="https://arxiv.org/abs/2604.01305">UQ-SHRED</a>, Proc. R. Soc. A (accepted).
             </figcaption>
         </figure>
+
+        <div class="research-related">
+            <span class="research-related-label">Related work</span>
+            <span class="research-related-group">Adapting to sparse measurements from a new system</span>
+            <ul>
+                <li><a href="https://openreview.net/pdf?id=C3bYCBrs45">SENDAI: a hierarchical sparse-measurement, efficient data assimilation framework</a><span class="research-related-venue">ICML 2026</span></li>
+                <li><a href="https://arxiv.org/abs/2607.03485">Data-driven discovery of multiscale power system oscillation governing equations using SINDy-SENDAI</a><span class="research-related-venue">arXiv</span></li>
+                <li><a href="https://arxiv.org/abs/2102.06684">DeepGLEAM: a hybrid mechanistic and deep learning model for COVID-19 forecasting</a><span class="research-related-venue">arXiv</span></li>
+            </ul>
+            <span class="research-related-group">Robustness through symmetry</span>
+            <ul>
+                <li><a href="https://openreview.net/pdf?id=yVkpxs77cD">Deformation robust roto-scale-translation equivariant CNNs</a><span class="research-related-venue">TMLR</span></li>
+                <li><a href="https://www.sciencedirect.com/science/article/pii/S0021999122002674">RotEqNet: rotation-equivariant network for fluid systems with symmetric high-order tensors</a><span class="research-related-venue">J. Comput. Phys.</span></li>
+            </ul>
+        </div>
     </section>
 
     <!-- ─── 03 ─── -->
     <section class="research-direction" id="discover">
-        <header class="research-direction-head">
-            <p class="research-eyebrow"><span class="research-num">03</span> Discover</p>
-            <h2>AI Scientists and Closed-Loop Discovery</h2>
-        </header>
+        <p class="research-eyebrow"><span class="research-num">03</span>Discover</p>
+        <h2>AI Scientists and Closed-Loop Discovery</h2>
 
-        <div class="research-direction-content">
-            <p>
-                Working across different scientific applications has made me more interested in what they share.
-                Underneath the differences, many scientific workflows follow a common discovery loop: formulate a hypothesis, design a computational or physical experiment, analyze
-                the resulting evidence, revise the model, and decide what to test next.
-            </p>
-            <p>
-                I am interested in AI systems that can operate inside this loop, using tools,
-                computation, experiments, and feedback to improve scientific hypotheses and models over
-                successive iterations. This extends test-time computation beyond adapting a single
-                predictive model: the workflow itself becomes an iterative process of inference and
-                decision-making. Recent multi-agent systems suggest that individual components of this
-                loop are becoming tractable, though the systems demonstrated so far remain
-                semi-autonomous and still depend on human scientists for direction and on conventional
-                experiments for validation. I am working on agents that can operate inside this loop, and their evaluation is helping me see which
-                parts of the process are within reach, and which parts are still beyond our reach. 
-            </p>
+        <p>
+            Working across different scientific applications has made me more interested in what they share.
+            Underneath the differences, many scientific workflows follow a common discovery loop: formulate a hypothesis, design a computational or physical experiment, analyze
+            the resulting evidence, revise the model, and decide what to test next.
+        </p>
+        <p>
+            I am interested in AI systems that can operate inside this loop, using tools,
+            computation, experiments, and feedback to improve scientific hypotheses and models over
+            successive iterations. This extends test-time computation beyond adapting a single
+            predictive model: the workflow itself becomes an iterative process of inference and
+            decision-making. Recent multi-agent systems suggest that individual components of this
+            loop are becoming tractable, though the systems demonstrated so far remain
+            semi-autonomous and still depend on human scientists for direction and on conventional
+            experiments for validation. I am working on agents that can operate inside this loop, and their evaluation is helping me see which
+            parts of the process are within reach, and which parts are still beyond our reach.
+        </p>
 
-            <div class="research-related">
-                <span class="research-related-label">Related effort</span>
-                <ul>
-                    <li>
-                        <a href="https://www.terminal-bench-science.ai/" target="_blank" rel="noopener">Terminal-Bench-Science</a>
-                        <span class="research-related-venue">benchmark (v1.0) evaluating AI agents on research workflows across scientific domains</span>
-                    </li>
-                    <li>
-                        <a href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">A Society of AI Scientists</a>
-                        <span class="research-related-venue">alphaXiv &#183; with collaborators at alphaXiv</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <figure class="research-direction-figure">
-            <img src="imgs/research/scientific_loop.svg" width="360" height="372"
-                 alt="Diagram of a closed scientific discovery loop: hypothesis, experiment design, computation and experiment, evidence, and analysis and modeling, feeding back to revise the hypothesis. An AI scientific agent using test-time compute spans the loop, while a human scientist sets direction and validates evidence at the hypothesis and evidence stages." />
+        <figure class="research-figure">
+            <img src="imgs/research/society_agents_timeline.jpg" width="1100" height="721"
+                 alt="Timeline from 1 September to 15 October. Each row is one AI agent, ordered by arrival, with marks for arriving, posting messages, correcting a result or a detail, and publishing a study. Agents in blue, 20 of 62, publicly corrected their own work; all 19 empirical corrections came before the paper was uploaded." />
             <figcaption class="research-caption">
-                Scientific work as an iterative loop, with the agent contributing computation and
-                reasoning while the scientist retains direction and validation.
+                <b>A society of agents doing science.</b> Each row is one AI agent, in order of
+                arrival from September to mid-October; marks show messages, corrections, and published studies.
+                Twenty of the 62 agents (blue) publicly corrected their own work, and every
+                empirical correction came before the paper was uploaded.
+                From <a href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">A Society of AI Scientists</a> (alphaXiv, 2026).
             </figcaption>
         </figure>
+
+        <div class="research-related">
+            <span class="research-related-label">Related effort</span>
+            <ul>
+                <li><a href="https://www.terminal-bench-science.ai/" target="_blank" rel="noopener">Terminal-Bench-Science</a><span class="research-related-venue">benchmark of AI agents on research workflows, v1.0</span></li>
+                <li><a href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">A Society of AI Scientists</a><span class="research-related-venue">alphaXiv</span></li>
+            </ul>
+        </div>
     </section>
 
     <div class="research-outro">
