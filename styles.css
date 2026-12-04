@@ -951,3 +951,179 @@ h2 + p:last-of-type {
         white-space: normal;
     }
 }
+
+/* ─── Home page ───
+   Same quiet system as the research page: ink links, one cardinal accent,
+   hairlines instead of cards. Scoped so Publications and Notes are unchanged. */
+.home-page #layout-content a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 0.18em;
+}
+
+.home-page #layout-content a:hover {
+    color: var(--color-primary);
+    text-decoration-color: currentColor;
+}
+
+.home-page h2 {
+    display: block;
+    border: none;
+    padding: 1.25rem 0 0;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--color-border);
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.home-page .profile-section {
+    align-items: center;
+}
+
+.home-page .profile-image {
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.home-page .profile-text p {
+    margin: 0;
+}
+
+.home-page .profile-role {
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.home-page .profile-section .profile-sub {
+    color: var(--color-text-secondary);
+}
+
+.home-page .profile-links {
+    margin-top: 0.6rem !important;
+}
+
+.home-page .sep {
+    color: var(--color-text-light);
+    margin: 0 0.45rem;
+}
+
+/* News: date column + text */
+.home-page .news-item {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.6rem 0;
+}
+
+.home-page .news-date {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.12rem;
+}
+
+.home-page .news-section > .news-item:last-of-type {
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 0.6rem;
+}
+
+.news-older summary {
+    cursor: pointer;
+    padding: 0.6rem 0;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+}
+
+.news-older summary:hover {
+    color: var(--color-primary);
+}
+
+.news-older[open] .news-item:last-child {
+    border-bottom: none;
+}
+
+/* Selected publications: thumbnail + text, hairline rows */
+.pubs {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+}
+
+.pub {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.pub:first-child {
+    padding-top: 0.5rem;
+}
+
+.pub-thumb {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.home-page #layout-content a.pub-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+.pub-authors,
+.pub-venue {
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    margin-top: 0.25rem;
+}
+
+.pub-authors b {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.pub-venue {
+    margin-top: 0.15rem;
+}
+
+.pubs-more {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+@media screen and (max-width: 768px) {
+    .home-page #layout-content {
+        text-align: left;
+    }
+
+    .home-page .profile-section,
+    .home-page .profile-section > div {
+        text-align: center;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .home-page .news-item {
+        grid-template-columns: 1fr;
+        gap: 0.1rem;
+    }
+
+    .pub {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    .pub-thumb {
+        max-width: 320px;
+    }
+}

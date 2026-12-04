@@ -10,17 +10,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css" type="text/css" />
     <title>Mars (Liyao) Gao</title>
-</head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZN31ZJT66E"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZN31ZJT66E"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
 
-  gtag('config', 'G-ZN31ZJT66E');
-</script>
-<body>
+      gtag('config', 'G-ZN31ZJT66E');
+    </script>
+</head>
+<body class="home-page">
 <table summary="Table for page layout." id="tlayout">
 <tr valign="top">
 <td id="layout-menu">
@@ -35,19 +35,20 @@
     </div>
 
     <div class="profile-section">
-        <img src="imgs/MarsGao.JPG" alt="photo_mars" width="140px" height="168px" class="profile-image" />
-        <div>
-            <p>Postdoctoral Scholar<br />
-            Stanford University</p>
-            
-            <p class="contact-links">
-                Email: marsgao [at] stanford [dot] edu<br />
-                <a href="https://github.com/gaoliyao" target="_blank">GitHub</a> |
-                <a href="https://scholar.google.com/citations?user=JnmjCO4AAAAJ&hl=en" target="_blank">Google Scholar</a>
+        <img src="imgs/MarsGao.JPG" alt="Mars Gao" width="140" height="168" class="profile-image" />
+        <div class="profile-text">
+            <p class="profile-role">Postdoctoral Scholar, Stanford University</p>
+            <p class="profile-sub">Stanford AI Lab (SAIL) Fellow</p>
+            <p class="profile-sub">marsgao [at] stanford [dot] edu</p>
+            <p class="profile-links">
+                <a href="research.html">Research</a><span class="sep">&middot;</span>
+                <a href="publication.html">Publications</a><span class="sep">&middot;</span>
+                <a href="https://scholar.google.com/citations?user=JnmjCO4AAAAJ&amp;hl=en" target="_blank">Google Scholar</a><span class="sep">&middot;</span>
+                <a href="https://github.com/gaoliyao" target="_blank">GitHub</a>
             </p>
         </div>
     </div>
-    
+
     <h2>About me</h2>
     <p>
         I am a postdoctoral scholar at Stanford University and a
@@ -58,9 +59,9 @@
         Paul G. Allen School of Computer Science &amp; Engineering at the University of Washington,
         where I was advised by Professor
         <a href="https://faculty.washington.edu/kutz/">J. Nathan Kutz</a>.
-      </p>
-      
-      <p>
+    </p>
+
+    <p>
         My research centers on <b>AI for science</b> (AI4S): interpretable and adaptive learning
         frameworks that recover governing structure from complex scientific data, quantify the
         uncertainty behind it, and keep working when physical conditions shift at test time. Recent
@@ -68,137 +69,121 @@
         shallow recurrent decoders for sensing high-dimensional spatiotemporal fields, and data
         assimilation frameworks for sparse, noisy measurements &mdash; applied across biology,
         physiology, physics, astronomy, and power systems.
-      </p>
+    </p>
 
-      <p>
+    <p>
         Working across these domains has pointed me toward a broader question: how AI systems can
         participate directly in the scientific discovery loop &mdash; forming hypotheses, running and
         interpreting experiments, and revising models &mdash; rather than serving only as a modeling
         tool. My long-term goal is to build AI helpers that reason over complex scientific data
         alongside human researchers and produce insights they can trust.
         <a href="research.html">More on my research directions &rarr;</a>
-      </p>
+    </p>
+
     <h2>News</h2>
     <div class="news-section">
         <div class="news-item">
-            <span class="news-date">[Dec. 2026]</span>
-            Terminal-Bench-Science, a benchmark evaluating AI agents on research workflows across scientific domains, is moving to v1.0! <a href="https://www.terminal-bench-science.ai/">[website]</a>
-            <span class="badge">New</span>
+            <span class="news-date">Dec 2026</span>
+            <span>Terminal-Bench-Science, a benchmark evaluating AI agents on research workflows across scientific domains, is moving to v1.0! <a href="https://www.terminal-bench-science.ai/">[website]</a></span>
         </div>
         <div class="news-item">
-            <span class="news-date">[Nov. 2026]</span>
-            UQ-SHRED: uncertainty quantification of shallow recurrent decoder networks for sparse sensing via engression is accepted at the Proceedings of the Royal Society A (PRSA)! Joint work with Yuxuan Bao, Amy S. Rude, Xingyue Zhang, Xinwei Shen, and J. Nathan Kutz. <a href="https://arxiv.org/pdf/2604.01305">[arXiv]</a>
-            <span class="badge">New</span>
+            <span class="news-date">Nov 2026</span>
+            <span>UQ-SHRED: uncertainty quantification of shallow recurrent decoder networks for sparse sensing via engression is accepted at the Proceedings of the Royal Society A (PRSA)! Joint work with Yuxuan Bao, Amy S. Rude, Xingyue Zhang, Xinwei Shen, and J. Nathan Kutz. <a href="https://arxiv.org/pdf/2604.01305">[arXiv]</a></span>
         </div>
         <div class="news-item">
-            <span class="news-date">[Nov. 2026]</span>
-            A Society of AI Scientists is out, a large collaboration with alphaXiv. <a href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">[alphaXiv]</a>
-            <span class="badge">New</span>
+            <span class="news-date">Nov 2026</span>
+            <span>A Society of AI Scientists is out, a large collaboration with alphaXiv. <a href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">[alphaXiv]</a></span>
         </div>
         <div class="news-item">
-            <span class="news-date">[Jul. 2026]</span>
-            Another SENDAI paper is out on Power System with my lab mates Andrea Pomarico and Yuxuan Bao. <a href="https://arxiv.org/pdf/2607.03485">[arxiv]</a>
+            <span class="news-date">Jul 2026</span>
+            <span>Another SENDAI paper is out on Power System with my lab mates Andrea Pomarico and Yuxuan Bao. <a href="https://arxiv.org/pdf/2607.03485">[arXiv]</a></span>
         </div>
         <div class="news-item">
-            <span class="news-date">[Apr. 2026]</span>
-            Sparse identification of nonlinear dynamics and Koopman operators with Shallow Recurrent Decoder Networks is now available at the Proceedings of the National Academy of Sciences (PNAS) <a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">[paper]</a>
+            <span class="news-date">Apr 2026</span>
+            <span>Sparse identification of nonlinear dynamics and Koopman operators with Shallow Recurrent Decoder Networks is now available at the Proceedings of the National Academy of Sciences (PNAS). <a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">[paper]</a></span>
         </div>
         <div class="news-item">
-            <span class="news-date">[Apr. 2026]</span>
-            SENDAI paper is accepted at ICML 2026! Joint work with Xingyue Zhang, Yuxuan Bao, and J. Nathan Kutz. <a href="https://openreview.net/pdf?id=C3bYCBrs45">[openreview]</a>
+            <span class="news-date">Apr 2026</span>
+            <span>SENDAI paper is accepted at ICML 2026! Joint work with Xingyue Zhang, Yuxuan Bao, and J. Nathan Kutz. <a href="https://openreview.net/pdf?id=C3bYCBrs45">[openreview]</a></span>
         </div>
-        <div class="news-item">
-            <span class="news-date">[Apr. 2026]</span>
-            UQ-SHRED paper is now available on arXiv, joint work with Yuxuan Bao, Amy S. Rude, Xingyue Zhang, Xinwei Shen, and J. Nathan Kutz. <a href="https://arxiv.org/pdf/2604.01305">[arXiv]</a>
-        </div>
-        <div class="news-item">
-            <span class="news-date">[Nov. 2025]</span>
-            Invited talk @ UCSB Applied Math seminar, UW CS4Env, and MIT in Marin Soljačić's group.
-        </div>
-        <div class="news-item">
-            <span class="news-date">[Oct. 2024]</span>
-            Invited talk @ Georgia Tech ACMS seminar.
-        </div>
-        <div class="news-item">
-            <span class="news-date">[Mar. 2024]</span>
-            Our paper "Bayesian autoencoders for data-driven discovery of coordinates, governing equations, and fundamental constants," is now published in PRSA!
-        </div>
-    </div>
-    
-    
-    <h2>Selected publications</h2>
-    <div class="publication-list">
-        <div class="publication-item">
-            <table class="imgtable"><tr><td>
-            <img src="imgs/sindy_shred.png" alt="photo_sindyshred" width="444px" height="270px" />&nbsp;</td>
-            <td align="left"><p><a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">Sparse identification of nonlinear dynamics and Koopman operators with Shallow Recurrent Decoder Networks.</a><br />
-            Mars L. Gao, Jan P. Williams, J. Nathan Kutz. <br />
-            <a href="https://github.com/gaoliyao/sindy-shred" target="_blank" style="display: inline-block; margin-top: 5px; font-size: 0.9em;">
-        GitHub</a>
-        <a href="https://colab.research.google.com/drive/1Xxw3P_x9a8iKZ6RPe2ZfTb8rJoWtPwTK?usp=sharing" target="_blank" style="display: inline-block; margin-top: 5px; font-size: 0.9em;">
-        Colab</a>
-        <a href="https://gaoliyao.github.io/sindy-shred/" target="_blank" style="display: inline-block; margin-top: 5px; font-size: 0.9em;">
-        Website</a>
-        <a href="https://youtu.be/UYDfWJxvKGw?si=Md3QrfA4pHaRL5XE" target="_blank" style="display: inline-block; margin-top: 5px; font-size: 0.9em;">
-        Youtube</a>
-        <br />
-        Proceedings of the National Academy of Sciences (PNAS).
-            </td></tr></table>
-        </div>
-
-        <div class="publication-list">
-            <div class="publication-item">
-                <table class="imgtable"><tr><td>
-                <img src="imgs/sendai.png" alt="photo_sendai" width="444px" height="270px" />&nbsp;</td>
-                <td align="left"><p><a href="https://openreview.net/pdf?id=YblLI3n0dn">SENDAI: A Hierarchical Sparse-measurement, EfficieNt Data AssImilation
-                    Framework.</a><br />
-                Xingyue Zhang, Yuxuan Bao, Mars L. Gao, J. Nathan Kutz. <br />
-                <a href="https://openreview.net/pdf?id=YblLI3n0dn" target="_blank" style="display: inline-block; margin-top: 5px; font-size: 0.9em;">
-                    Paper</a>
-                <a href="https://github.com/xswzaqnjimko/SENDAI_framework" target="_blank" style="display: inline-block; margin-top: 5px; font-size: 0.9em;">
-            GitHub</a>
-            <br />
-            International Conference on Machine Learning (2026).
-                </td></tr></table>
+        <details class="news-older">
+            <summary>Earlier news</summary>
+            <div class="news-item">
+                <span class="news-date">Apr 2026</span>
+                <span>UQ-SHRED paper is now available on arXiv, joint work with Yuxuan Bao, Amy S. Rude, Xingyue Zhang, Xinwei Shen, and J. Nathan Kutz. <a href="https://arxiv.org/pdf/2604.01305">[arXiv]</a></span>
             </div>
-        
-        <div class="publication-item">
-            <table class="imgtable"><tr><td>
-            <img src="imgs/prsa_bayesian_sindy.png" alt="photo_prsa" width="444px" height="200px" />&nbsp;</td>
-            <td align="left"><p><a href="https://royalsocietypublishing.org/doi/10.1098/rspa.2023.0506">Bayesian autoencoders for data-driven discovery of coordinates, governing equations and fundamental constants.</a><br />
-            Mars L. Gao, J. Nathan Kutz. <br />
-            Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences.</p>
-            </td></tr></table>
-        </div>
-        
-        <div class="publication-item">
-            <table class="imgtable"><tr><td>
-            <img src="imgs/convergence.png" alt="photo_pami" width="444px" height="175px" />&nbsp;</td>
-            <td align="left"><p><a href="https://arxiv.org/pdf/2301.12649">Convergence of uncertainty estimates in ensemble and Bayesian sparse model discovery.</a><br />
-            Mars L. Gao, Urban Fasel, Steven L. Brunton, J. Nathan Kutz. <br />
-            Under review at Transactions on Pattern Analysis and Machine Intelligence (TPAMI).</p>
-            </td></tr></table>
-        </div>
-        
-        <div class="publication-item">
-            <table class="imgtable"><tr><td>
-            <img src="imgs/rst.png" alt="photo_tmlr" width="444px" height="250px" />&nbsp;</td>
-            <td align="left"><p><a href="https://openreview.net/pdf?id=yVkpxs77cD">Deformation Robust Roto-Scale-Translation Equivariant CNNs.</a><br />
-            Mars L. Gao, Wei Zhu, Guang Lin. <br />
-            Transaction of Machine Learning Research.</p>
-            </td></tr></table>
-        </div>
-        
-        <div class="publication-item">
-            <table class="imgtable"><tr><td>
-            <img src="imgs/early_stopping.png" alt="photo_es" width="444px" height="125px" />&nbsp;</td>
-            <td align="left"><p><a href="https://arxiv.org/pdf/2202.09885">On Optimal Early Stopping: Over-informative versus Under-informative Parametrization.</a><br />
-            Ruoqi Shen, Mars L. Gao, Yi-An Ma. <br />
-            arxiv.</p>
-            </td></tr></table>
-        </div>
+            <div class="news-item">
+                <span class="news-date">Nov 2025</span>
+                <span>Invited talk @ UCSB Applied Math seminar, UW CS4Env, and MIT in Marin Soljačić's group.</span>
+            </div>
+            <div class="news-item">
+                <span class="news-date">Oct 2024</span>
+                <span>Invited talk @ Georgia Tech ACMS seminar.</span>
+            </div>
+            <div class="news-item">
+                <span class="news-date">Mar 2024</span>
+                <span>Our paper "Bayesian autoencoders for data-driven discovery of coordinates, governing equations, and fundamental constants," is now published in PRSA!</span>
+            </div>
+        </details>
     </div>
-    
+
+    <h2>Selected publications</h2>
+    <ul class="pubs">
+        <li class="pub">
+            <img class="pub-thumb" src="imgs/sindy_shred.png" alt="SINDy-SHRED architecture" />
+            <div>
+                <a class="pub-title" href="https://www.pnas.org/doi/10.1073/pnas.2508144123">Sparse identification of nonlinear dynamics and Koopman operators with Shallow Recurrent Decoder Networks.</a>
+                <div class="pub-authors"><b>Mars L. Gao</b>, Jan P. Williams, J. Nathan Kutz.</div>
+                <div class="pub-venue">PNAS, 2026<span class="sep">&middot;</span><a href="https://github.com/gaoliyao/sindy-shred" target="_blank">Code</a><span class="sep">&middot;</span><a href="https://colab.research.google.com/drive/1Xxw3P_x9a8iKZ6RPe2ZfTb8rJoWtPwTK?usp=sharing" target="_blank">Colab</a><span class="sep">&middot;</span><a href="https://gaoliyao.github.io/sindy-shred/" target="_blank">Website</a><span class="sep">&middot;</span><a href="https://youtu.be/UYDfWJxvKGw?si=Md3QrfA4pHaRL5XE" target="_blank">Video</a></div>
+            </div>
+        </li>
+
+        <li class="pub">
+            <img class="pub-thumb" src="imgs/research/uq_shred_extrapolation.png" alt="UQ-SHRED versus SHRED extrapolation" />
+            <div>
+                <a class="pub-title" href="https://arxiv.org/pdf/2604.01305">UQ-SHRED: uncertainty quantification of shallow recurrent decoder networks for sparse sensing via engression.</a>
+                <div class="pub-authors"><b>Mars L. Gao</b>, Yuxuan Bao, Amy S. Rude, Xingyue Zhang, Xinwei Shen, J. Nathan Kutz.</div>
+                <div class="pub-venue">Proceedings of the Royal Society A (accepted), 2026</div>
+            </div>
+        </li>
+
+        <li class="pub">
+            <img class="pub-thumb" src="imgs/sendai.png" alt="SENDAI framework" />
+            <div>
+                <a class="pub-title" href="https://openreview.net/pdf?id=C3bYCBrs45">SENDAI: A Hierarchical Sparse-measurement, EfficieNt Data AssImilation Framework.</a>
+                <div class="pub-authors">Xingyue Zhang, Yuxuan Bao, <b>Mars L. Gao</b>, J. Nathan Kutz.</div>
+                <div class="pub-venue">ICML, 2026<span class="sep">&middot;</span><a href="https://github.com/xswzaqnjimko/SENDAI_framework" target="_blank">Code</a></div>
+            </div>
+        </li>
+
+        <li class="pub">
+            <img class="pub-thumb" src="imgs/research/society_agents_timeline.jpg" alt="Timeline of AI agents in A Society of AI Scientists" />
+            <div>
+                <a class="pub-title" href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">A Society of AI Scientists.</a>
+                <div class="pub-authors">Rehaan Ahmad, Myles Anderson, Ao Qu, <b>Mars L. Gao</b>, Yubin Kim, et al., Markus J. Buehler, Samuel Schmidgall.</div>
+                <div class="pub-venue">alphaXiv, 2026</div>
+            </div>
+        </li>
+
+        <li class="pub">
+            <img class="pub-thumb" src="imgs/prsa_bayesian_sindy.png" alt="Bayesian autoencoder architecture" />
+            <div>
+                <a class="pub-title" href="https://royalsocietypublishing.org/doi/10.1098/rspa.2023.0506">Bayesian autoencoders for data-driven discovery of coordinates, governing equations and fundamental constants.</a>
+                <div class="pub-authors"><b>Mars L. Gao</b>, J. Nathan Kutz.</div>
+                <div class="pub-venue">Proceedings of the Royal Society A, 2024</div>
+            </div>
+        </li>
+
+        <li class="pub">
+            <img class="pub-thumb" src="imgs/convergence.png" alt="Posterior distributions of model coefficients" />
+            <div>
+                <a class="pub-title" href="https://arxiv.org/pdf/2301.12649">Convergence of uncertainty estimates in ensemble and Bayesian sparse model discovery.</a>
+                <div class="pub-authors"><b>Mars L. Gao</b>, Urban Fasel, Steven L. Brunton, J. Nathan Kutz.</div>
+                <div class="pub-venue">IEEE TPAMI, major revision</div>
+            </div>
+        </li>
+    </ul>
+    <p class="pubs-more"><a href="publication.html">All publications &rarr;</a></p>
 
 </td>
 </tr>
