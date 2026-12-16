@@ -47,6 +47,10 @@
                 <a href="https://github.com/gaoliyao" target="_blank">GitHub</a>
             </p>
         </div>
+        <figure class="hero-art" aria-hidden="true">
+            <canvas id="lorenz-art"></canvas>
+            <figcaption>Lorenz &rsquo;63, solved live with RK4</figcaption>
+        </figure>
     </div>
 
     <h2>About me</h2>
@@ -81,6 +85,10 @@
 
     <h2>News</h2>
     <div class="news-section">
+        <div class="news-item">
+            <span class="news-date">Dec 2026</span>
+            <span>New preprint: <i>Multiscale Scientific Machine Learning Needs Scale-Resolved Evaluation and Design</i>. Aggregate scores like RMSE can't tell when a model drops the weak, fast scales, so we propose a filter-bank, band-balanced evaluation and a residual fix. Joint work with Yuxuan Bao, Xingyue Zhang, and J. Nathan Kutz. <a href="https://arxiv.org/abs/2612.25079">[arXiv]</a></span>
+        </div>
         <div class="news-item">
             <span class="news-date">Nov 2026</span>
             <span>UQ-SHRED: uncertainty quantification of shallow recurrent decoder networks for sparse sensing via engression is accepted at the Proceedings of the Royal Society A (PRSA)! Joint work with Yuxuan Bao, Amy S. Rude, Xingyue Zhang, Xinwei Shen, and J. Nathan Kutz. <a href="https://arxiv.org/pdf/2604.01305">[arXiv]</a></span>
@@ -120,6 +128,15 @@
 
     <h2>Selected publications</h2>
     <ul class="pubs">
+        <li class="pub">
+            <img class="pub-thumb" src="imgs/multiscale_bbce.png" alt="Four reconstructions of a two-scale Lorenz-96 field with identical RMSE but different band-balanced concordance errors" />
+            <div>
+                <a class="pub-title" href="https://arxiv.org/abs/2612.25079">Multiscale Scientific Machine Learning Needs Scale-Resolved Evaluation and Design.</a>
+                <div class="pub-authors">Yuxuan Bao, Xingyue Zhang, <b>Mars L. Gao</b>, J. Nathan Kutz.</div>
+                <div class="pub-venue">arXiv preprint, 2026<span class="sep">&middot;</span><a href="https://arxiv.org/pdf/2612.25079" target="_blank">PDF</a></div>
+            </div>
+        </li>
+
         <li class="pub">
             <img class="pub-thumb" src="imgs/sindy_shred.png" alt="SINDy-SHRED architecture" />
             <div>
@@ -170,5 +187,6 @@
 </td>
 </tr>
 </table>
+<script src="science-bg.js" defer></script>
 </body>
 </html>

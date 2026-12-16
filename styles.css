@@ -1127,3 +1127,97 @@ h2 + p:last-of-type {
         max-width: 320px;
     }
 }
+
+/* ─── Generative science art (see science-bg.js) ─── */
+#science-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+}
+
+table#tlayout {
+    position: relative;
+    z-index: 1;
+}
+
+#layout-content {
+    background-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 0 1px rgba(60, 40, 20, 0.04), 0 18px 48px rgba(60, 40, 20, 0.07);
+}
+
+/* Signature flourish under the name: a slow wave carrying a fast ripple */
+#toptitle::after {
+    content: "";
+    display: block;
+    width: 220px;
+    height: 14px;
+    margin-top: 0.35rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14'%3E%3Cpath d='M0 7 C 27 -1, 46 -1, 73 7 S 119 15, 146 7 S 192 -1, 220 7' fill='none' stroke='%232e5090' stroke-opacity='.45' stroke-width='1.2'/%3E%3Cpath d='M0 7 Q 4 3 8 7 T 16 7 T 24 7 T 32 7 T 40 7 T 48 7 T 56 7 T 64 7 T 72 7 T 80 7 T 88 7 T 96 7 T 104 7 T 112 7 T 120 7 T 128 7 T 136 7 T 144 7 T 152 7 T 160 7 T 168 7 T 176 7 T 184 7 T 192 7 T 200 7 T 208 7 T 216 7 T 224 7' fill='none' stroke='%238c1515' stroke-opacity='.55' stroke-width='.9'/%3E%3C/svg%3E") no-repeat left center / contain;
+}
+
+/* Home: live Lorenz attractor beside the profile */
+.hero-art {
+    margin: 0 0 0 auto;
+    flex: 0 0 250px;
+    text-align: center;
+}
+
+.hero-art canvas {
+    display: block;
+    width: 250px;
+    height: 190px;
+}
+
+.hero-art figcaption {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.72rem;
+    color: var(--color-text-light);
+    margin-top: 0.1rem;
+}
+
+/* Footer caption + motion toggle */
+.art-footer {
+    margin-top: 3.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.75rem;
+    color: var(--color-text-light);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    text-align: left;
+}
+
+.art-toggle {
+    font: inherit;
+    font-style: normal;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    color: var(--color-text-secondary);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.15rem 0.7rem;
+    cursor: pointer;
+}
+
+.art-toggle:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+@media screen and (max-width: 900px) {
+    .hero-art { display: none; }
+}
+
+@media screen and (max-width: 768px) {
+    #toptitle::after { margin-left: auto; margin-right: auto; }
+}
