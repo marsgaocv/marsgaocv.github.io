@@ -54,7 +54,7 @@
         document.body.insertBefore(canvas, document.body.firstChild);
         var ctx = canvas.getContext('2d');
 
-        var A = 0.1, EPS = 0.25, OMEGA = 2 * Math.PI / 10, DT = 0.016;
+        var A = 0.1, EPS = 0.25, OMEGA = 2 * Math.PI / 10, DT = 0.009;
         var W = 0, H = 0, dpr = 1, t = 0, X0 = 0, SX = 1;
         var particles = [];
         var BLUE = 'rgba(46, 80, 144, 0.42)';
@@ -74,7 +74,7 @@
         function spawn(p) {
             p.x = Math.random() * 2;
             p.y = Math.random();
-            p.life = 300 + Math.random() * 500;
+            p.life = 500 + Math.random() * 900;
             p.color = Math.random() < 0.04 ? GOLD : (p.x < 1 ? BLUE : RED);
             return p;
         }
@@ -96,7 +96,7 @@
             particles = [];
             for (var i = 0; i < n; i++) {
                 var p = spawn({});
-                p.life = Math.random() * 800;
+                p.life = Math.random() * 1400;
                 particles.push(p);
             }
         }
@@ -220,9 +220,9 @@
         }
 
         function step() {
-            for (var i = 0; i < 6; i++) rk4();
+            for (var i = 0; i < 3; i++) rk4();
             // Sway around the classic x-z view rather than spinning edge-on.
-            phase += 0.004;
+            phase += 0.0025;
             angle = 0.55 * Math.sin(phase);
             draw();
         }
