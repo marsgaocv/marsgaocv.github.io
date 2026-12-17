@@ -7,8 +7,9 @@
  *    blue and tracers born in the right gyre are cardinal, so the lobes that
  *    carry fluid across the moving separatrix show up as interleaved filaments.
  *
- * 2. Home page (if #lorenz-art exists): the Lorenz '63 attractor, integrated
- *    with RK4 in the browser and slowly rotated.
+ * 2. Home page (if #lorenz-art exists): a strange attractor (Lorenz '63 or
+ *    Rossler), integrated with RK4 in the browser and slowly rotated. Click to
+ *    switch; ?attractor=rossler starts on Rossler.
  *
  * Honors prefers-reduced-motion (draws one still frame) and pauses when the
  * tab is hidden. A small toggle in the footer pauses/resumes the motion.
@@ -151,27 +152,50 @@
         return startLoop(step);
     }
 
-    /* ───────────── 2. Lorenz attractor ───────────── */
-    function lorenz(canvas) {
-        var ctx = canvas.getContext('2d');
-        var SIGMA = 10, RHO = 28, BETA = 8 / 3, DT = 0.006, MAX = 5200;
-        var pts = [];
-        var s = [0.1, 0, 0];
-        var phase = 0, angle = 0, W = 0, H = 0;
-
-        function deriv(v) {
-            return [SIGMA * (v[1] - v[0]),
-                    v[0] * (RHO - v[2]) - v[1],
-                    v[0] * v[1] - BETA * v[2]];
+    /* ───────────── 2. Strange attractors (click to switch) ───────────── */
+    var SYSTEMS = [
+        {
+            name: 'Lorenz attractor',
+            deriv: function (v) {
+                return [10 * (v[1] - v[0]),
+                        v[0] * (28 - v[2]) - v[1],
+                        v[0] * v[1] - 8 / 3 * v[2]];
+            },
+            dt: 0.006, max: 5200, burn: 2000, warm: 3000,
+            center: [0, 0, 25], half: [25, 26],   // half-width, half-height in model units
+            tilt: 0,
+            // Sway around the classic x-z view rather than spinning edge-on.
+            angle: function (ph) { return 0.55 * Math.sin(ph); }
+        },
+        {
+            // Rössler (1976): a single spiral band that stretches outward,
+            // folds up into a z-spike, and is reinjected near the center.
+            name: 'R\u00f6ssler attractor',
+            deriv: function (v) {
+                return [-v[1] - v[2],
+                        v[0] + 0.2 * v[1],
+                        0.2 + v[2] * (v[0] - 5.7)];
+            },
+            dt: 0.02, max: 6000, burn: 3000, warm: 4500,
+            center: [0, 0, 4], half: [13, 12],
+            tilt: 1.05,   // look down on the spiral, with the fold rising toward us
+            angle: function (ph) { return 0.4 * Math.sin(ph); }
         }
+    ];
+
+    function attractor(canvas) {
+        var ctx = canvas.getContext('2d');
+        var sys, pts, s, phase = 0, angle = 0, W = 0, H = 0, idx = 0;
+
         function rk4() {
-            var k1 = deriv(s);
-            var k2 = deriv([s[0] + DT / 2 * k1[0], s[1] + DT / 2 * k1[1], s[2] + DT / 2 * k1[2]]);
-            var k3 = deriv([s[0] + DT / 2 * k2[0], s[1] + DT / 2 * k2[1], s[2] + DT / 2 * k2[2]]);
-            var k4 = deriv([s[0] + DT * k3[0], s[1] + DT * k3[1], s[2] + DT * k3[2]]);
-            for (var i = 0; i < 3; i++) s[i] += DT / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+            var f = sys.deriv, h = sys.dt;
+            var k1 = f(s);
+            var k2 = f([s[0] + h / 2 * k1[0], s[1] + h / 2 * k1[1], s[2] + h / 2 * k1[2]]);
+            var k3 = f([s[0] + h / 2 * k2[0], s[1] + h / 2 * k2[1], s[2] + h / 2 * k2[2]]);
+            var k4 = f([s[0] + h * k3[0], s[1] + h * k3[1], s[2] + h * k3[2]]);
+            for (var i = 0; i < 3; i++) s[i] += h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
             pts.push([s[0], s[1], s[2]]);
-            if (pts.length > MAX) pts.shift();
+            if (pts.length > sys.max) pts.shift();
         }
 
         function resize() {
@@ -183,59 +207,79 @@
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
+        function project(p, ca, sa, ct, st, scale) {
+            var x = p[0] - sys.center[0], y = p[1] - sys.center[1], z = p[2] - sys.center[2];
+            var xr = x * ca - y * sa;          // rotate about the vertical axis
+            var yr = x * sa + y * ca;
+            var zr = z * ct - yr * st;         // tilt toward the viewer
+            return [W / 2 + xr * scale, H / 2 - zr * scale];
+        }
+
         function draw() {
             ctx.clearRect(0, 0, W, H);
             var ca = Math.cos(angle), sa = Math.sin(angle);
-            var scale = Math.min(W / 50, H / 52);
-            var cx = W / 2, cy = H / 2 + 25 * scale;
+            var ct = Math.cos(sys.tilt), st = Math.sin(sys.tilt);
+            var scale = Math.min(W / (2 * sys.half[0]), H / (2 * sys.half[1]));
             var n = pts.length, CHUNK = 120;
             ctx.lineWidth = 0.8;
             for (var start = 0; start < n - 1; start += CHUNK) {
-                var frac = start / MAX;
+                var frac = start / sys.max;
                 // Older ink is blue and faint; fresh ink is cardinal.
                 var r = Math.round(46 + (140 - 46) * frac);
                 var g = Math.round(80 + (21 - 80) * frac);
                 var b = Math.round(144 + (21 - 144) * frac);
-                ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.15 + 0.6 * frac) + ')';
+                ctx.strokeStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + (0.2 + 0.55 * frac) + ')';
                 ctx.beginPath();
                 var end = Math.min(start + CHUNK + 1, n);
                 for (var i = start; i < end; i++) {
-                    var p = pts[i];
-                    var x = p[0] * ca - p[1] * sa;
-                    var px = cx + x * scale;
-                    var py = cy - p[2] * scale;
-                    if (i === start) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    var q = project(pts[i], ca, sa, ct, st, scale);
+                    if (i === start) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
                 }
                 ctx.stroke();
             }
             if (n) {
-                var last = pts[n - 1];
-                var lx = cx + (last[0] * ca - last[1] * sa) * scale;
-                var ly = cy - last[2] * scale;
+                var l = project(pts[n - 1], ca, sa, ct, st, scale);
                 ctx.fillStyle = '#8c1515';
                 ctx.beginPath();
-                ctx.arc(lx, ly, 2.2, 0, 2 * Math.PI);
+                ctx.arc(l[0], l[1], 2.2, 0, 2 * Math.PI);
                 ctx.fill();
             }
         }
 
-        function step() {
-            for (var i = 0; i < 3; i++) rk4();
-            // Sway around the classic x-z view rather than spinning edge-on.
-            phase += 0.0025;
-            angle = 0.55 * Math.sin(phase);
+        function load(i) {
+            idx = i;
+            sys = SYSTEMS[i];
+            s = [0.1, 0, 0];
+            pts = [];
+            phase = 0;
+            angle = sys.angle(phase);
+            // Discard the start-up transient so only the attractor is drawn.
+            for (var b = 0; b < sys.burn; b++) rk4();
+            pts = [];
+            var warm = reduceMotion || paused ? sys.max : sys.warm;
+            for (var k = 0; k < warm; k++) rk4();
+            canvas.title = sys.name + ' (click for another)';
             draw();
         }
 
-        // Discard the start-up transient so only the attractor is drawn.
-        for (var b = 0; b < 2000; b++) rk4();
-        pts = [];
+        function step() {
+            for (var i = 0; i < 3; i++) rk4();
+            phase += 0.0025;
+            angle = sys.angle(phase);
+            draw();
+        }
+
+        var start = 0;
+        try {
+            var q = new URLSearchParams(location.search).get('attractor');
+            if (q === 'rossler') start = 1;
+        } catch (e) {}
 
         resize();
+        canvas.style.cursor = 'pointer';
+        canvas.addEventListener('click', function () { load((idx + 1) % SYSTEMS.length); });
         window.addEventListener('resize', function () { resize(); draw(); });
-        var warm = reduceMotion || paused ? MAX : 3000;
-        for (var i = 0; i < warm; i++) rk4();
-        draw();
+        load(start);
         return startLoop(step);
     }
 
@@ -269,7 +313,7 @@
     function init() {
         doubleGyre();
         var lc = document.getElementById('lorenz-art');
-        if (lc) lorenz(lc);
+        if (lc) attractor(lc);
         footer();
     }
 
