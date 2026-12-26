@@ -57,7 +57,6 @@ Your University</p>
 - **About Me**: Edit the paragraph in `index.html`
 - **News**: Add/remove items in the `.news-section` div
 - **Publications**: Edit `publication.html` and the selected publications in `index.html`
-- **Notes**: Edit `notes.html` with your course notes or resources
 - **Research**: Edit `research.html` with your research interests
 
 ### 5. Deploy
@@ -73,8 +72,7 @@ Push to GitHub and enable GitHub Pages in repository settings:
 ```
 ├── index.html          # Home page
 ├── publication.html    # Full publication list
-├── notes.html          # Course notes and resources
-├── research.html       # Research interests
+├── research.html       # Research overview (uses the blog post layout)
 ├── blog.html           # Blog index (one <li class="blog-entry"> per post)
 ├── blog/
 │   ├── blog.css        # Post + index styles (layered on styles.css)
