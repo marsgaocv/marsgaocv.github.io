@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Root-mean-square error weights each scale by its energy, so a model can erase a weak scale and lose little score. A band-balanced concordance error, an interactive demo, and what it shows about sparse-sensing models." />
+    <link rel="stylesheet" href="../../jemdoc.css" type="text/css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css" type="text/css" />
+    <link rel="stylesheet" href="../blog.css" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <script defer src="../blog.js"></script>
+    <script defer src="../demos/plot.js"></script>
+    <script defer src="../demos/art.js"></script>
+    <script defer src="../demos/multiscale-demo.js"></script>
+    <title>The scales RMSE ignores</title>
+</head>
+<body class="blog-post">
+<table summary="Table for page layout." id="tlayout">
+<tr valign="top">
+<td id="layout-menu">
+    <div class="menu-item"><a href="../../index.html">Home</a></div>
+    <div class="menu-item"><a href="../../publication.html">Publications</a></div>
+    <div class="menu-item"><a href="../../notes.html">Notes</a></div>
+    <div class="menu-item"><a href="../../blog.html" class="current">Blog</a></div>
+    <div class="menu-item"><a href="../../research.html">Research</a></div>
+</td>
+<td id="layout-content">
+<article class="post">
+
+    <a class="post-back" href="../../blog.html">&larr; All posts</a>
+
+    <figure class="post-cover">
+        <canvas class="post-art" data-art="multiscale" role="img" aria-label="Animated cover: two-scale Lorenz-96 drawn as a smooth inner ring of 8 slow variables and a jagged outer ring of 256 fast variables, beside a scrolling trace of one site."></canvas>
+        <figcaption>The two-scale Lorenz-96 system from Section 2, integrated live in your browser. Left: 8 slow
+        variables (inner ring) and 256 fast variables (outer ring). Right: one site over time (black) and its slow part
+        (purple). The fast band is 15% of the variance and easy to lose.</figcaption>
+    </figure>
+
+    <header class="post-header">
+        <h1>The scales RMSE ignores</h1>
+        <p class="post-sub">Why multiscale scientific machine learning needs evaluation, and design, resolved by scale.</p>
+        <p class="post-meta">Mars Gao<span class="sep">&middot;</span>December 25, 2026<span class="sep">&middot;</span><span data-reading-time></span></p>
+        <p class="post-links">Based on Bao, Zhang, Gao, and Kutz, arXiv 2026:
+            <a href="https://arxiv.org/abs/2612.25079">arXiv</a><span class="sep">&middot;</span><a href="https://arxiv.org/pdf/2612.25079">PDF</a><span class="sep">&middot;</span><a href="https://github.com/Capella22/Multi-scale_modeling">code</a></p>
+    </header>
+
+    <p class="lead">Root-mean-square error (RMSE) is the default score for reconstructions in scientific machine
+    learning. For a field with several scales, RMSE weights each scale by its share of the variance, so a model can
+    erase a weak scale and lose almost no score. We propose scoring each frequency band separately and averaging the
+    bands with equal weight. With this score, three sparse-sensing networks trained on sea-surface temperature do not
+    beat ridge regression on the same sensors, and a residual correction designed from the per-band diagnosis makes
+    all three better than ridge.</p>
+
+    <nav class="toc" aria-label="Contents">
+        <p class="toc-title">Contents</p>
+        <ol></ol>
+    </nav>
+
+    <h2 id="rmse-budget">Where does RMSE put its weight?</h2>
+
+    <p>Most scientific fields contain several scales at once. Ocean temperature combines a seasonal cycle,
+    intraseasonal variability, tropical instability waves, and synoptic weather. These scales differ greatly in
+    energy, and the weak ones are often the ones of scientific interest. A score that hides them can therefore rank
+    models in the wrong order, even when every model is evaluated correctly.</p>
+
+    <p>To see how RMSE treats each scale, split a field into frequency bands, $y = \sum_b y_b$, and let $\pi_b$ be
+    the share of variance in band $b$. For non-overlapping bands, the normalized squared error decomposes exactly
+    into per-band errors weighted by energy:</p>
+
+    $$\mathrm{NRMSE}^2 = \sum_b \pi_b\,\mathrm{NMSE}_b .$$
+
+    <p>If a band holds 2% of the variance, a model that gets it entirely wrong pays at most about 2% in normalized
+    mean squared error (NMSE). The per-band error splits further into amplitude and timing parts,</p>
+
+    $$\mathrm{NMSE}_b = \beta_b^2 + (1-r_b)^2 + 2 r_b (1-\rho_b),$$
+
+    <p>where $r_b$ is the ratio of predicted to true standard deviation in the band, $\rho_b$ is the correlation
+    between the two, and $\beta_b$ is a normalized mean bias. When a band is hard to predict and $\rho_b$ is small,
+    the error-minimizing response is to shrink $r_b$. A model trained with mean squared error therefore learns to damp
+    exactly the bands it finds hardest, which matches the over-smoothing often seen in reconstructions.</p>
+
+    <h2 id="four-failures">Four reconstructions with the same RMSE</h2>
+
+    <p>To make this concrete, we use the two-scale Lorenz-96 system
+    (<a class="cite-ref" href="#ref-lorenz1996">Lorenz, 1996</a>) with 8 slow variables, each coupled to 32 fast
+    ones. The fast band holds 15% of the observed variance. We construct four reconstructions, each with one
+    defect, and tune each so that its RMSE equals 1.60 (Figure 1). RMSE cannot separate the four cases, and the
+    structural similarity index (SSIM; <a class="cite-ref" href="#ref-wang2004">Wang et al., 2004</a>) ranks them
+    without saying what went wrong. The per-band amplitude ratio and correlation identify each defect directly
+    (Table 1).</p>
+
+    <figure class="fig-md">
+        <img src="../../imgs/blog/multiscale-sciml/fig1_equal_rmse.png" width="700" height="558"
+             alt="Five columns: truth and four reconstructions labeled fast band missing, slow band damped, fast band mistimed and noise added, all with RMSE 1.60. Rows show the space-time field, one sensor's time series, the slow band, the fast band, and the power spectrum." />
+        <figcaption><span class="fig-num">Figure 1.</span> Four reconstructions of two-scale Lorenz-96 with the same
+        RMSE (1.60). Rows show the space-time field, one sensor, the slow band, the fast band, and the power spectrum.
+        Each defect is visible in exactly one row: (a) the fast band is flat, (b) the slow band is smaller, (c) the
+        fast band is shifted in time, and (d) the spectrum gains a high-frequency tail.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+    <table class="data">
+        <thead><tr><th>reconstruction</th><th>RMSE</th><th>SSIM</th><th>BB-CE</th><th>slow <i>r</i></th><th>slow <i>ρ</i></th><th>fast <i>r</i></th><th>fast <i>ρ</i></th></tr></thead>
+        <tbody>
+            <tr><td>(a) fast band missing</td><td>1.60</td><td>0.39</td><td>0.46</td><td>1.00</td><td>1.00</td><td>0.07</td><td>0.18</td></tr>
+            <tr><td>(b) slow band damped</td><td>1.59</td><td>0.67</td><td>0.07</td><td>0.57</td><td>1.00</td><td>0.99</td><td>1.00</td></tr>
+            <tr><td>(c) fast band mistimed</td><td>1.60</td><td>0.58</td><td>0.23</td><td>1.00</td><td>1.00</td><td>1.00</td><td>0.51</td></tr>
+            <tr><td>(d) noise added</td><td>1.60</td><td>0.62</td><td>0.14</td><td>1.00</td><td>1.00</td><td>1.40</td><td>0.71</td></tr>
+        </tbody>
+    </table>
+    </div>
+    <p class="table-caption"><span class="fig-num">Table 1.</span> Scores for the four reconstructions in Figure 1,
+    averaged over five trajectories (Table 1 of the paper; SSIM is the spatial version). The RMSE column is constant.
+    The last four columns name each defect: fast <i>r</i> near 0 when the fast band is missing, slow <i>r</i> = 0.57
+    when the slow band is damped, fast <i>ρ</i> = 0.51 when the fast band is mistimed, and fast <i>r</i> = 1.40 when
+    noise inflates it. BB-CE is defined in the next section.</p>
+
+    <h2 id="bbce">A score that weights every band equally</h2>
+
+    <p>For each band, we compute a concordance error, which is one minus the concordance correlation coefficient of
+    <a class="cite-ref" href="#ref-lin1989">Lin (1989)</a>:</p>
+
+    $$E_b = \frac{\sum_c \big\langle (\hat y_{b,c} - y_{b,c})^2 \big\rangle_t}
+    {\sum_c \big[\operatorname{var}(y_{b,c}) + \operatorname{var}(\hat y_{b,c}) + (\bar{\hat y}_{b,c} - \bar y_{b,c})^2\big]}
+    = \frac{\mathrm{NMSE}_b}{1 + r_b^2 + \beta_b^2},$$
+
+    <p>where $c$ indexes channels and $\langle\cdot\rangle_t$ averages over time. The band-balanced concordance error
+    (BB-CE) averages these errors with equal weight, so the energy share $\pi_b$ never enters:</p>
+
+    $$\mathrm{BB\text{-}CE} = \frac{1}{B}\sum_{b=1}^{B} E_b .$$
+
+    <p><span class="ptitle">Properties.</span> $E_b$ lies between 0 and 2. Because the prediction's variance appears
+    in the denominator, a model cannot lower its score by adding energy to a band, and for an unbiased prediction
+    $E_b$ is the same for $r_b$ and $1/r_b$. Removing a band entirely gives $E_b = 1$, however little energy the band
+    holds. We report BB-CE together with the per-band $(r_b, \rho_b)$, RMSE, and SSIM rather than in place of them.</p>
+
+    <p><span class="ptitle">Choosing the bands.</span> The filter bank uses raised-cosine transitions in log frequency,
+    so the bands sum exactly to the original signal. It is fixed on training data before any model is scored and is
+    applied identically to the truth and every model. Bands come from known physics when available, and otherwise from
+    octaves between five cycles per record and the noise floor of the spectrum. Equal weighting is a choice, not a fact
+    about the system: it states that every scale we decided to resolve should be judged on its own terms.</p>
+
+    <h2 id="demo">Moving the error between bands, interactively</h2>
+
+    <p>Figure 2 rebuilds the Lorenz-96 experiment on a synthetic signal made of slow and fast sinusoids. The four
+    reconstructions are retuned live so that each has exactly the NRMSE of dropping the fast band. The slider changes
+    how much of the variance the fast band holds.</p>
+
+    <div class="demo-wrap">
+        <div id="multiscale-demo" class="demo"></div>
+        <figcaption><span class="fig-num">Figure 2.</span> Equal-error reconstructions of a two-scale signal, computed
+        in your browser. Bands are split with a Fourier mask, and $r$, $\rho$, and BB-CE follow the definitions above.
+        (i) At every setting, the four NRMSE bars are identical while BB-CE separates the cases. (ii) As the fast band
+        gains energy, NRMSE rises for all four cases together, but BB-CE for a missing band stays at 0.5, because
+        missing a band costs the same however weak the band is. (iii) Truth and reconstruction for each case. At a 15%
+        fast-band share, the table closely matches Table 1.</figcaption>
+    </div>
+
+    <h2 id="sst">Do sparse-sensing networks beat ridge regression?</h2>
+
+    <p>We evaluate three sparse-sensing architectures on equatorial Pacific sea-surface temperature: SHRED
+    (<a class="cite-ref" href="#ref-williams2024">Williams et al., 2024</a>), DeepONet
+    (<a class="cite-ref" href="#ref-lu2021">Lu et al., 2021</a>), and Senseiver
+    (<a class="cite-ref" href="#ref-santos2023">Santos et al., 2023</a>). All are trained with mean squared error
+    on 36 sensors and scored on 2,364 held-out grid cells over 2019 to 2025. As a reference we fit ridge regression
+    (<a class="cite-ref" href="#ref-hoerl1970">Hoerl and Kennard, 1970</a>) on the same sensors. The four scored
+    bands are seasonal, intraseasonal, tropical instability waves (TIW), and synoptic, holding 43.7%, 2.4%, 9.1%, and
+    1.7% of the variance (Figure 3).</p>
+
+    <figure class="wide">
+        <img src="../../imgs/blog/multiscale-sciml/fig4_oisst_data.png" width="810" height="276"
+             alt="Equatorial Pacific sea-surface temperature snapshot with sensor locations, the tropical instability wave band, and a variance spectrum with shaded frequency bands." />
+        <figcaption><span class="fig-num">Figure 3.</span> Equatorial Pacific sea-surface temperature.
+        (a) A snapshot with the 36 sensors (crosses). (b) The TIW band (15 to 60 days) alone. (c) The variance spectrum
+        on held-out cells, with each band's share of variance; the intraseasonal (IS) and synoptic (Syn) bands hold
+        only 2.4% and 1.7%. (d) One held-out cell, with its slow part (top) and three of its weak bands
+        (bottom).</figcaption>
+    </figure>
+
+    <p>None of the three networks beats ridge regression, in RMSE or in BB-CE (Table 2, top). For SHRED, a paired
+    block bootstrap puts the BB-CE gap to ridge at 0.059, with a 95% interval of [0.053, 0.064]. The per-band view
+    explains the gap: the networks are damped and smoothed in the weak bands, as the NMSE decomposition predicts for
+    mean squared error training. More capacity does not fix it; doubling the parameters of SHRED leaves both scores
+    unchanged. Neither does a band-balanced training loss, which gives a BB-CE of 0.228 against 0.226.</p>
+
+    <div class="table-wrap">
+    <table class="data">
+        <thead><tr><th>model</th><th>RMSE (°C)</th><th>SSIM</th><th>BB-CE</th></tr></thead>
+        <tbody>
+            <tr><td>climatology</td><td>0.888</td><td>0.570</td><td>0.782</td></tr>
+            <tr><td>ridge regression</td><td>0.244</td><td>0.737</td><td>0.168</td></tr>
+            <tr><td>SHRED</td><td>0.278</td><td>0.703</td><td>0.226</td></tr>
+            <tr><td>DeepONet</td><td>0.336</td><td>0.692</td><td>0.258</td></tr>
+            <tr><td>Senseiver</td><td>0.274</td><td>0.709</td><td>0.200</td></tr>
+            <tr class="group"><td>SHRED + correction</td><td><b>0.237</b></td><td>0.763</td><td><b>0.145</b></td></tr>
+            <tr><td>DeepONet + correction</td><td><b>0.237</b></td><td><b>0.767</b></td><td>0.146</td></tr>
+            <tr><td>Senseiver + correction</td><td>0.244</td><td>0.747</td><td>0.156</td></tr>
+        </tbody>
+    </table>
+    </div>
+    <p class="table-caption"><span class="fig-num">Table 2.</span> Held-out sea-surface temperature, mean over
+    three seeds (Table 2 of the paper; standard deviations are 0.01 to 0.02). Lower RMSE and BB-CE and higher SSIM are
+    better; the best value in each column is bold. Top: no network beats ridge regression. Bottom: with the residual
+    correction of the next section, all three networks beat ridge in BB-CE.</p>
+
+    <h2 id="design">Using the diagnosis to design a correction</h2>
+
+    <p>The per-band view also suggests a fix. A first-stage model fits the sensors imperfectly, and the sensor
+    residual $e_t = s_t - H\hat y^{(1)}_t$ carries the information it missed, where $H$ samples the field at the
+    sensors. A second stage maps this residual back to the field with a linear term and a small recurrent network
+    $g_\phi$ over the last $L$ residuals, scaled by a learned gate $\gamma$ that starts at zero:</p>
+
+    $$\hat y^{(2)}_t = \hat y^{(1)}_t + A e_t + c + \gamma\, g_\phi(e_{t-L+1}, \dots, e_t).$$
+
+    <p>On sea-surface temperature, the correction lowers BB-CE by 36%, 44%, and 22% for SHRED, DeepONet, and Senseiver,
+    and all three then beat ridge regression in BB-CE (Table 2, bottom, and Figure 4). On GNSS ground displacement in Cascadia, with
+    16 input stations and 85 held-out ones, the result is mixed: the correction robustly helps DeepONet, lowering BB-CE
+    by 10.9%, but not the other two. For two of the three GNSS models, the correction reduces the error at the sensors without any gain at held-out
+    stations, which is why a correction must be judged at unobserved points.</p>
+
+    <figure class="wide">
+        <img src="../../imgs/blog/multiscale-sciml/fig8_oisst_snapshots_ridge.png" width="810" height="330"
+             alt="Tropical instability wave band on 15 November 2020. Columns: truth, SHRED, DeepONet, Senseiver, ridge. Top row first-stage models, bottom row with the residual correction; each panel lists its RMS error." />
+        <figcaption><span class="fig-num">Figure 4.</span> The TIW band on November 15, 2020. Top: first-stage
+        models. Bottom: the same models with the residual correction. Crosses mark sensors, and each panel gives its
+        root-mean-square error in this band. On this day the correction lowers the error of SHRED from 0.31 to
+        0.24&nbsp;°C, DeepONet from 0.38 to 0.32&nbsp;°C, and Senseiver from 0.30 to 0.24&nbsp;°C; ridge regression
+        is at 0.35&nbsp;°C.</figcaption>
+    </figure>
+
+    <h2 id="limitations">Limitations</h2>
+
+    <p>Bands are evaluation coordinates, not physical subsystems, and the results depend on the filter bank and on the
+    equal weighting. Deterministic scores cannot identify the right model beyond a band's forecast skill horizon, and
+    they do not separate measurement noise from model error. The residual correction is additive, and its weights in
+    one band do not depend on the state of another, so it ignores interactions across scales. Even after correction,
+    the synoptic band remains the weakest. The study also covers two observed datasets and two synthetic systems, and
+    the gain with 8 sensors instead of 36 is smaller.</p>
+
+    <h2 id="discussion">Conclusion and discussion</h2>
+
+    <p>The central point is that the choice of score is part of the science. RMSE answers "how much energy did the
+    model get right," which for multiscale fields is mostly a question about the strongest scale. When the question
+    is whether a model resolves each scale, we recommend reporting RMSE, SSIM, BB-CE, and the per-band $(r_b, \rho_b)$
+    on held-out points with a filter bank fixed in advance, comparing models with paired uncertainty estimates, and
+    always including a simple baseline such as ridge regression scored per band. For forecasts, per-band skill is
+    meaningful only within each band's skill horizon; beyond it, energy fidelity and proper scores such as the
+    continuous ranked probability score (<a class="cite-ref" href="#ref-gneiting2007">Gneiting and Raftery,
+    2007</a>) are more informative.</p>
+
+    <p>The design question remains open. Real multiscale physics is full of interactions across scales, from upscale
+    energy transfer to fast variables driven by slow ones, and an additive correction cannot represent them. We think
+    the next step is architectures whose stages match scale ranges determined from data, represent coupling across
+    scales, and learn interpretable dynamics for the weak bands, perhaps with latent sparse models like those in the
+    <a href="../sindy-shred/index.html">previous post</a>.</p>
+
+    <section class="cite">
+        <h2 id="cite" class="no-toc">Citation</h2>
+        <div class="cite-box">
+            <button type="button" class="cite-copy">Copy</button>
+<pre class="no-math">@article{bao2026multiscale,
+  title   = {Multiscale Scientific Machine Learning Needs Scale-Resolved
+             Evaluation and Design},
+  author  = {Bao, Yuxuan and Zhang, Xingyue and Gao, Mars L. and Kutz, J. Nathan},
+  journal = {arXiv preprint arXiv:2612.25079},
+  year    = {2026}
+}</pre>
+        </div>
+    </section>
+
+    <section class="references" aria-label="References">
+        <h2 id="references" class="no-toc">References</h2>
+        <ol>
+            <li id="ref-gneiting2007">T. Gneiting and A. E. Raftery. Strictly proper scoring rules, prediction, and estimation. <i>Journal of the American Statistical Association</i>, 2007.</li>
+            <li id="ref-hoerl1970">A. E. Hoerl and R. W. Kennard. Ridge regression: biased estimation for nonorthogonal problems. <i>Technometrics</i>, 1970.</li>
+            <li id="ref-lin1989">L. I.-K. Lin. A concordance correlation coefficient to evaluate reproducibility. <i>Biometrics</i>, 1989.</li>
+            <li id="ref-lorenz1996">E. N. Lorenz. Predictability: a problem partly solved. In <i>Proc. ECMWF Seminar on Predictability</i>, 1996.</li>
+            <li id="ref-lu2021">L. Lu, P. Jin, G. Pang, Z. Zhang, and G. E. Karniadakis. Learning nonlinear operators via DeepONet based on the universal approximation theorem of operators. <i>Nature Machine Intelligence</i>, 2021.</li>
+            <li id="ref-santos2023">J. E. Santos, Z. R. Fox, A. Mohan, D. O'Malley, H. Viswanathan, and N. Lubbers. Development of the Senseiver for efficient field reconstruction from sparse observations. <i>Nature Machine Intelligence</i>, 2023.</li>
+            <li id="ref-wang2004">Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli. Image quality assessment: from error visibility to structural similarity. <i>IEEE Transactions on Image Processing</i>, 2004.</li>
+            <li id="ref-williams2024">J. P. Williams, O. Zahn, and J. N. Kutz. Sensing with shallow recurrent decoder networks. <i>Proc. R. Soc. A</i>, 2024.</li>
+        </ol>
+    </section>
+
+    <p class="more-posts">Previous post: <a href="../sindy-shred/index.html">Sparse sensors, sparse equations</a></p>
+
+</article>
+</td>
+</tr>
+</table>
+<script src="../../science-bg.js" defer></script>
+</body>
+</html>

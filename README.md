@@ -75,6 +75,12 @@ Push to GitHub and enable GitHub Pages in repository settings:
 ├── publication.html    # Full publication list
 ├── notes.html          # Course notes and resources
 ├── research.html       # Research interests
+├── blog.html           # Blog index (one <li class="blog-entry"> per post)
+├── blog/
+│   ├── blog.css        # Post + index styles (layered on styles.css)
+│   ├── blog.js         # Auto contents list, section anchors, reading time, KaTeX, BibTeX copy
+│   ├── demos/          # Interactive figures (plain JS, no build step)
+│   └── <post-slug>/index.html   # One folder per post → /blog/<post-slug>/
 ├── styles.css          # Main stylesheet (customize colors here)
 ├── jemdoc.css          # Base layout styles
 ├── imgs/               # Images folder

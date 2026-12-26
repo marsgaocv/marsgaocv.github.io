@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SINDy-SHRED reconstructs a high-dimensional field from a few sensors and, in the same network, learns a sparse ordinary differential equation for its latent dynamics. With an interactive sparse regression demo." />
+    <link rel="stylesheet" href="../../jemdoc.css" type="text/css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css" type="text/css" />
+    <link rel="stylesheet" href="../blog.css" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <script defer src="../blog.js"></script>
+    <script defer src="../demos/plot.js"></script>
+    <script defer src="../demos/art.js"></script>
+    <script defer src="../demos/sindy-demo.js"></script>
+    <title>Sparse sensors, sparse equations</title>
+</head>
+<body class="blog-post">
+<table summary="Table for page layout." id="tlayout">
+<tr valign="top">
+<td id="layout-menu">
+    <div class="menu-item"><a href="../../index.html">Home</a></div>
+    <div class="menu-item"><a href="../../publication.html">Publications</a></div>
+    <div class="menu-item"><a href="../../notes.html">Notes</a></div>
+    <div class="menu-item"><a href="../../blog.html" class="current">Blog</a></div>
+    <div class="menu-item"><a href="../../research.html">Research</a></div>
+</td>
+<td id="layout-content">
+<article class="post">
+
+    <a class="post-back" href="../../blog.html">&larr; All posts</a>
+
+    <figure class="post-cover">
+        <canvas class="post-art" data-art="sindy" role="img" aria-label="Animated cover: three scrolling sensor traces feed a rotating three-dimensional orbit, the latent dynamics SINDy-SHRED learns on sea-surface temperature."></canvas>
+        <figcaption>The latent ODE that SINDy-SHRED learns on global sea-surface temperature (the equations in
+        Section 5), integrated live in your browser. Left: three sensor read-outs. Right: the latent orbit, one loop per
+        year.</figcaption>
+    </figure>
+
+    <header class="post-header">
+        <h1>Sparse sensors, sparse equations</h1>
+        <p class="post-sub">How SINDy-SHRED reconstructs a full field from a few sensors and, in the same network, learns a short system of equations for it.</p>
+        <p class="post-meta">Mars Gao<span class="sep">&middot;</span>December 25, 2026<span class="sep">&middot;</span><span data-reading-time></span></p>
+        <p class="post-links">Based on Gao, Williams, and Kutz, PNAS 2026:
+            <a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">paper</a><span class="sep">&middot;</span><a href="https://arxiv.org/abs/2501.13329">arXiv</a><span class="sep">&middot;</span><a href="https://github.com/gaoliyao/sindy-shred">code</a><span class="sep">&middot;</span><a href="https://colab.research.google.com/drive/1Xxw3P_x9a8iKZ6RPe2ZfTb8rJoWtPwTK?usp=sharing">Colab</a><span class="sep">&middot;</span><a href="https://youtu.be/UYDfWJxvKGw?si=Md3QrfA4pHaRL5XE">video</a></p>
+    </header>
+
+    <p class="lead">We often observe a high-dimensional field through a handful of sensors, and we want two things
+    from those measurements: the full field, and an equation for how it evolves. SINDy-SHRED gets both from one
+    network. It learns a low-dimensional latent state from sensor histories, decodes that state into the full field,
+    and requires the latent state to follow a sparse ordinary differential equation (ODE) learned at the same time.
+    Because the dynamics are an explicit ODE, the model can be read term by term and integrated far beyond the
+    training window.</p>
+
+    <nav class="toc" aria-label="Contents">
+        <p class="toc-title">Contents</p>
+        <ol></ol>
+    </nav>
+
+    <h2 id="tension">Accurate surrogates or readable equations?</h2>
+
+    <p>Many scientific fields are measured through a keyhole. Ocean temperature is sampled at scattered points, a
+    turbulent flow by a few probes, and a swinging pendulum by the pixels of a camera. From such measurements we want
+    to reconstruct the full state, and we also want a model that moves the state forward in time, so that we can
+    forecast it and reason about its mechanism.</p>
+
+    <p>The two standard tools each deliver one of these. Neural spatiotemporal models such as ConvLSTM
+    (<a class="cite-ref" href="#ref-shi2015">Shi et al., 2015</a>), PredRNN
+    (<a class="cite-ref" href="#ref-wang2017">Wang et al., 2017</a>), and SimVP
+    (<a class="cite-ref" href="#ref-gao2022">Gao et al., 2022</a>) reconstruct and predict frames well over short
+    horizons. They are black boxes, however, and their rollouts often blur or drift once they run past the training
+    window. Sparse identification of nonlinear dynamics (SINDy;
+    <a class="cite-ref" href="#ref-brunton2016">Brunton et al., 2016</a>) does the opposite. It returns a short,
+    readable ODE, but only when it is given coordinates in which the dynamics are sparse.</p>
+
+    <p>For a field with tens of thousands of grid points, nobody knows such coordinates in advance. The surrogate has
+    coordinates but no equations, and SINDy has equations but no coordinates. SINDy-SHRED resolves this by learning
+    the coordinates and the equations together, so that the coordinates are chosen precisely because a sparse ODE
+    describes them well (Figure 1).</p>
+
+    <figure class="diagram">
+        <svg viewBox="0 0 760 214" role="img" aria-labelledby="fig1-title">
+            <title id="fig1-title">SINDy-SHRED: three sensor time series feed a GRU, which outputs a latent state z; a shallow decoder maps z to the full field, and z is required to follow a sparse ODE.</title>
+            <defs>
+                <marker id="ah" viewBox="0 0 13 9" refX="13" refY="4.5" markerWidth="13" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+                    <path d="M0,0 L13,4.5 L0,9 z" fill="#000"/>
+                </marker>
+            </defs>
+            <g style="font-family:Arial,Helvetica,sans-serif;font-size:17px" fill="#000">
+                <!-- sensor histories -->
+                <path d="M0,32 q6,-12 12,0 t12,0 t12,0 t12,0 t12,0 t12,0 t12,0" fill="none" stroke="#000" stroke-width="1.4"/>
+                <path d="M0,62 q9,-10 18,0 t18,0 t18,0 t18,0 t12,0" fill="none" stroke="#000" stroke-width="1.4"/>
+                <path d="M0,92 q4,-14 8,0 t8,0 t8,0 t8,0 t8,0 t8,0 t8,0 t8,0 t8,0 t8,0 t4,0" fill="none" stroke="#000" stroke-width="1.4"/>
+                <text x="42" y="128" text-anchor="middle">sensor</text>
+                <text x="42" y="148" text-anchor="middle">histories</text>
+                <line x1="92" y1="62" x2="121" y2="62" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <!-- GRU -->
+                <rect x="122" y="40" width="88" height="44" rx="7" fill="#483e8c" stroke="#222" stroke-width="1.6"/>
+                <text x="166" y="68" text-anchor="middle" fill="#fff">GRU</text>
+                <line x1="210" y1="62" x2="245" y2="62" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <!-- latent -->
+                <rect x="246" y="40" width="120" height="44" rx="7" fill="#1b76d2" stroke="#222" stroke-width="1.6"/>
+                <text x="306" y="68" text-anchor="middle" fill="#fff">latent state <tspan font-style="italic">z</tspan></text>
+                <line x1="366" y1="62" x2="401" y2="62" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <!-- decoder -->
+                <rect x="402" y="40" width="148" height="44" rx="7" fill="#483e8c" stroke="#222" stroke-width="1.6"/>
+                <text x="476" y="68" text-anchor="middle" fill="#fff">shallow decoder</text>
+                <line x1="550" y1="62" x2="585" y2="62" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <!-- field -->
+                <rect x="586" y="20" width="172" height="84" rx="7" fill="#dc8969" stroke="#222" stroke-width="1.6"/>
+                <text x="672" y="58" text-anchor="middle" fill="#fff">full field</text>
+                <text x="672" y="80" text-anchor="middle" fill="#fff">(e.g., 44,219 points)</text>
+                <!-- sparse ODE -->
+                <rect x="216" y="150" width="180" height="56" rx="7" fill="#dc8969" stroke="#222" stroke-width="1.6"/>
+                <text x="306" y="174" text-anchor="middle" fill="#fff">sparse ODE</text>
+                <text x="306" y="196" text-anchor="middle" fill="#fff" font-style="italic">ż = Θ(z) Ξ</text>
+                <line x1="290" y1="84" x2="290" y2="149" stroke="#000" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#ah)"/>
+                <line x1="322" y1="150" x2="322" y2="85" stroke="#000" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#ah)"/>
+                <text x="334" y="122">trained jointly</text>
+            </g>
+        </svg>
+        <figcaption><span class="fig-num">Figure 1.</span> SINDy-SHRED in one picture. A gated recurrent unit
+        (GRU) reads the recent history of a few sensors and outputs a latent state <i>z</i>. A shallow decoder maps
+        <i>z</i> to the full field. During training, the trajectory of <i>z</i> must also satisfy a sparse ODE whose
+        coefficients Ξ are learned with the network. The paper's full architecture figure, with the three loss terms,
+        is Figure 1 of the <a href="https://arxiv.org/abs/2501.13329">arXiv version</a>.</figcaption>
+    </figure>
+
+    <h2 id="shred">From sensor histories to the full field</h2>
+
+    <p>The starting point is the shallow recurrent decoder (SHRED;
+    <a class="cite-ref" href="#ref-williams2024">Williams et al., 2024</a>). SHRED has no encoder over the full
+    field. A recurrent network reads the time history of a few fixed sensors, its final hidden state becomes the
+    latent vector $\mathbf z_t$, and a small fully connected decoder maps $\mathbf z_t$ back to the field:</p>
+
+    $$\hat{\mathbf X}_t = f_{\theta_D}\big(f_{\theta_{\text{GRU}}}(\mathbf s_{t-L:t})\big),$$
+
+    <p>where $\mathbf s_{t-L:t}$ are the last $L$ sensor readings. The reason this works is the same as in Takens'
+    embedding theorem (<a class="cite-ref" href="#ref-takens1981">Takens, 1981</a>): a long enough history of a few
+    measurements can carry as much information about the state as a snapshot of many measurements. In practice SHRED
+    needs very few sensors, and the sensors can be placed at random. SINDy-SHRED replaces the original long
+    short-term memory (LSTM) network with a GRU (<a class="cite-ref" href="#ref-cho2014">Cho et al., 2014</a>),
+    which carries a single hidden state and gives a smoother latent trajectory.</p>
+
+    <h2 id="sparse-ode">Requiring the latent state to follow a sparse ODE</h2>
+
+    <p>A SHRED latent space is good for reconstruction, but nothing in its training asks the latent trajectory to be
+    dynamically simple. SINDy-SHRED adds that requirement. It chooses a library of candidate functions
+    $\Theta(\mathbf z)$, such as polynomials and sinusoids, and asks the latent state to satisfy
+    $\dot{\mathbf z} = \Theta(\mathbf z)\,\Xi$, where most entries of the coefficient matrix $\Xi$ are zero. The
+    ODE is integrated between consecutive latent states with $k$ forward Euler steps of size $h = \Delta t / k$.</p>
+
+    <p>The training loss adds this requirement to the reconstruction error. With an ensemble of $B$ coefficient
+    matrices $\Xi^{(i)}$, it reads</p>
+
+    $$\mathcal L = \big\|\mathbf X_t - \hat{\mathbf X}_t\big\|_2^2
+    + \frac1B\sum_{i=1}^{B}\Big\|\mathbf z_t - \Big(\mathbf z_{t-1} + \sum_{j=0}^{k-1}\Theta(\mathbf z_{t-1+jh})\,\Xi^{(i)} h\Big)\Big\|_2^2
+    + \lambda\|\Xi\|_0 .$$
+
+    <p>The first term reconstructs the field, the second ties the latent trajectory to the ODE, and the third keeps
+    the ODE short. As in SINDy, the $\ell_0$ penalty is applied by periodically setting coefficients below a
+    threshold to exactly zero and continuing training. The $B$ ensemble members use thresholds that range from keeping
+    every term to keeping none, following ensemble SINDy
+    (<a class="cite-ref" href="#ref-fasel2022">Fasel et al., 2022</a>). This makes the selected terms less sensitive
+    to any single threshold.</p>
+
+    <p><span class="ptitle">Koopman as a special case.</span> If the library contains only linear terms, the latent
+    dynamics become $\dot{\mathbf z} = G\mathbf z$ with the discrete propagator $K = e^{\Delta t\,G}$. This is a
+    Koopman model (<a class="cite-ref" href="#ref-koopman1931">Koopman, 1931</a>): a nonlinear system viewed in
+    coordinates where it evolves linearly. The eigenvalues of $G$ then give frequencies and growth or decay rates
+    directly. The paper calls this variant Koopman-SHRED. It is simpler than the full model, but on data with fine
+    nonlinear detail, such as the pendulum below, it fits less well.</p>
+
+    <h2 id="demo">What sparse regression does, interactively</h2>
+
+    <p>The core of the SINDy constraint is sparse regression, and it is easy to try. Figure 2 runs it live on the
+    Lorenz system (<a class="cite-ref" href="#ref-lorenz1963">Lorenz, 1963</a>), where the coordinates
+    $(x, y, z)$ are known, so no network is involved. We simulate a trajectory, add measurement noise, estimate
+    derivatives by finite differences, and fit $\Xi$ over ten quadratic terms by sequentially thresholded least
+    squares: fit all terms, set every coefficient below $\lambda$ to zero, refit the rest, and repeat.</p>
+
+    <div class="demo-wrap">
+        <div id="sindy-demo" class="demo"></div>
+        <figcaption><span class="fig-num">Figure 2.</span> Sparse regression on the Lorenz system, computed in your
+        browser. (a) The equations found at the current settings. (b) Each cell is one library term in one equation;
+        blue and orange are negative and positive coefficients, and hatched cells are true terms that were pruned.
+        (c) Noisy data (gray) and the discovered equations integrated from the same starting point (blue). (d) The
+        number of kept terms across thresholds. Without noise, a wide range of thresholds keeps exactly the seven true
+        terms. Above $\lambda \approx 1$, the unit coefficients are pruned and the model collapses. With a few percent
+        noise, small thresholds keep spurious terms.</figcaption>
+    </div>
+
+    <p>Panel (d) shows why the threshold is a real modeling choice. If it is too small, the model fits noise; if it
+    is too large, it deletes true terms. This is the reason for the ensemble over thresholds in the loss above.
+    Panel (c) shows a second point: sparse regression is fragile when derivatives are noisy. In SINDy-SHRED, the
+    regression acts on a learned latent trajectory that the GRU smooths and the decoder ties to the data, which is far
+    better conditioned than raw sensor readings.</p>
+
+    <h2 id="results">What the learned equations look like</h2>
+
+    <h3>Global sea-surface temperature</h3>
+
+    <p>On the NOAA weekly sea-surface temperature record (1,400 snapshots from 1992 to 2019 over 44,219 ocean
+    points), SINDy-SHRED learns a three-dimensional latent state that follows a linear system with six terms:</p>
+
+    $$\begin{aligned}
+    \dot z_1 &= \phantom{-}4.68\, z_2 - 2.37\, z_3,\\
+    \dot z_2 &= -3.10\, z_1 + 3.25\, z_3,\\
+    \dot z_3 &= \phantom{-}2.72\, z_1 - 5.55\, z_2.
+    \end{aligned}$$
+
+    <p>The system oscillates with frequency $1.99\pi$, a period of about one year, so the model finds the seasonal
+    cycle from the data alone. Its eigenvalues also have small positive real parts. The paper reads the largest,
+    0.0153, as slow growth with a doubling time of about 45 years. We would treat that number with care, because the
+    record covers only 27 years. Because the model is an explicit ODE, it can be rolled out for long horizons
+    (Figure 3).</p>
+
+    <figure class="wide">
+        <img src="../../imgs/blog/sindy-shred/figs_sst_combined_horizontal.png" width="1400" height="367"
+             alt="Three panels. (a) Three latent time series over six years, each close to a sinusoid, with the SINDy model's extrapolation overlaid. (b) Three global maps showing the decoder output along each latent direction. (c) Two rows of global temperature maps at 0, 25, 50, 75 and 100 weeks; the top row is real data and the bottom row is the SINDy-SHRED forecast." />
+        <figcaption><span class="fig-num">Figure 3.</span> Sea-surface temperature. (a) Latent trajectories (solid)
+        and the learned ODE's extrapolation (dashed) agree over six years. (b) The field that the decoder produces
+        along each latent direction. (c) Real data (top) and the SINDy-SHRED forecast (bottom) from 0 to 100 weeks.
+        The forecast keeps the seasonal pattern without drifting.</figcaption>
+    </figure>
+
+    <h3>A pendulum filmed with a camera</h3>
+
+    <p>A video of a real pendulum is a hard test for long rollouts, since any model that only interpolates frames
+    will drift once it runs past the training window. SINDy-SHRED learns a one-dimensional latent angle that follows
+    $\ddot z = 0.17\,\dot z^2 - 0.06\,\dot z^3 - 10.87 \sin z + 0.48 \sin \dot z$. The $\sin z$ restoring force is
+    the term one would write by hand; the small extra terms absorb friction and camera effects. Figure 4 compares the
+    rollouts with four baselines, and Table 1 gives the errors.</p>
+
+    <figure class="fig-md">
+        <img src="../../imgs/blog/sindy-shred/figs_pen_latent_and_decode.png" width="1400" height="1362"
+             alt="Top: the latent angle over ten seconds, the learned model in dashed gray tracking the data in blue. Bottom: frames 20 to 245 for the original video, the real data, SINDy-SHRED, ConvLSTM, PredRNN, SimVP and ResNet. SINDy-SHRED keeps a sharp pendulum; ConvLSTM and PredRNN degrade after about 120 frames; SimVP and ResNet lose the pendulum almost immediately." />
+        <figcaption><span class="fig-num">Figure 4.</span> Pendulum video. (a) The latent angle (blue) and the learned
+        ODE (dashed). (b) Frames 20 to 245 predicted by each model. SINDy-SHRED keeps a sharp pendulum throughout.
+        ConvLSTM and PredRNN degrade after about 120 frames, and SimVP and ResNet
+        (<a class="cite-ref" href="#ref-he2016">He et al., 2016</a>) lose the pendulum within the first 50
+        frames.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+    <table class="data">
+        <thead><tr><th>model</th><th>params</th><th>train time</th><th>frames 0–100</th><th>100–200</th><th>200–275</th><th>all</th></tr></thead>
+        <tbody>
+            <tr><td>ResNet</td><td>2.7M</td><td>24 min</td><td>20.8</td><td>18.8</td><td>20.5</td><td>20.0</td></tr>
+            <tr><td>SimVP</td><td>460K</td><td>30 min</td><td>22.9</td><td>24.7</td><td>28.3</td><td>25.3</td></tr>
+            <tr><td>PredRNN</td><td>444K</td><td>178 min</td><td>10.2</td><td>17.9</td><td>16.9</td><td>14.8</td></tr>
+            <tr><td>ConvLSTM</td><td>260K</td><td>100 min</td><td><b>9.2</b></td><td>18.6</td><td>19.9</td><td>15.5</td></tr>
+            <tr><td>SINDy-SHRED</td><td><b>44K</b></td><td><b>17 min</b></td><td>17.0</td><td><b>9.4</b></td><td><b>5.3</b></td><td><b>10.5</b></td></tr>
+        </tbody>
+    </table>
+    </div>
+    <p class="table-caption"><span class="fig-num">Table 1.</span> Pendulum video: mean squared error
+    (×10<sup>−3</sup>, lower is better) in three windows of the rollout, from Table 1 of the paper. ConvLSTM is best
+    on the first 100 frames, which is what short-range video models are built for. Its error then grows, while the
+    error of SINDy-SHRED falls, and SINDy-SHRED is best overall with 6 to 60 times fewer parameters.</p>
+
+    <h3>Other systems</h3>
+
+    <p>The same recipe applies to three more datasets in the paper. From 200 pixels (0.05%) of a video of flow past a
+    cylinder, it learns a four-dimensional model with a stable limit cycle that runs beyond 1,000 frames. On isotropic
+    turbulence, it uses 50 sensors (0.4% of the field) and a 16-dimensional latent state with eight oscillatory modes,
+    and stays accurate for about 180 frames. On atmospheric ozone from the GEOS-Chem model, three sensors suffice for
+    reconstruction, but the record is too short to support long forecasts.</p>
+
+    <h2 id="landscape">Why is training stable?</h2>
+
+    <p>A side effect of the sparse ODE is that the network becomes easier to train. Figure 5 visualizes the loss
+    around the trained weights along random directions. SHRED shows the rugged surface typical of recurrent networks,
+    while SINDy-SHRED shows a smooth, bowl-shaped surface on every dataset. One plausible explanation is that requiring
+    a short ODE removes many latent trajectories that reconstruct equally well but wander, so the optimizer has fewer
+    poor basins to fall into. We have not shown this, and the mechanism remains open.</p>
+
+    <figure class="fig-sm">
+        <img src="../../imgs/blog/sindy-shred/figs_loss_landscapes.png" width="1400" height="1138"
+             alt="Grid of loss-landscape surfaces. The top row, for SHRED, shows rugged surfaces with several basins. The bottom row, for SINDy-SHRED, shows smooth bowl-shaped surfaces for each dataset." />
+        <figcaption><span class="fig-num">Figure 5.</span> Loss landscapes around the trained weights for SHRED (top)
+        and SINDy-SHRED (bottom) on each dataset. Adding the sparse ODE turns rugged surfaces into smooth
+        bowls.</figcaption>
+    </figure>
+
+    <h2 id="limitations">Limitations</h2>
+
+    <p>SINDy-SHRED needs long and reasonably clean records. On ozone the record is too short for long-horizon
+    prediction, and on two-dimensional Kolmogorov flow the discovery breaks down at higher Reynolds numbers. Stability
+    of the rollouts is observed, not guaranteed: the theory sets stability aside, and nothing forces a learned ODE to
+    stay bounded in general. The library is also a prior. Terms outside it can only be approximated, which is visible
+    when the linear Koopman-SHRED underfits the pendulum. Finally, the baseline comparison with video models covers
+    the pendulum only.</p>
+
+    <h2 id="discussion">Conclusion and discussion</h2>
+
+    <p>Interpretability and accuracy are often treated as a trade-off. In SINDy-SHRED they push in the same direction:
+    asking the latent space to follow a short ODE gives a model that is smaller, more stable in long rollouts, easier
+    to train, and readable. The equations it finds are also checkable against physics, as with the annual cycle in
+    sea-surface temperature and the $\sin z$ term for the pendulum. A check like that is impossible for a black-box
+    surrogate.</p>
+
+    <p>Two directions seem most promising to us. The first is to understand why the constraint smooths the loss
+    landscape, which may say something general about training recurrent models with structural priors. The second is
+    multiscale systems, where a single small latent ODE is unlikely to be enough and where evaluation itself needs
+    care, which is the topic of the <a href="../multiscale-sciml/index.html">next post</a>.</p>
+
+    <section class="cite">
+        <h2 id="cite" class="no-toc">Citation</h2>
+        <div class="cite-box">
+            <button type="button" class="cite-copy">Copy</button>
+<pre class="no-math">@article{gao2026sindyshred,
+  title   = {Sparse identification of nonlinear dynamics and Koopman operators
+             with Shallow Recurrent Decoder Networks},
+  author  = {Gao, Mars L. and Williams, Jan P. and Kutz, J. Nathan},
+  journal = {PNAS},
+  year    = {2026}
+}</pre>
+        </div>
+    </section>
+
+    <section class="references" aria-label="References">
+        <h2 id="references" class="no-toc">References</h2>
+        <ol>
+            <li id="ref-brunton2016">S. L. Brunton, J. L. Proctor, and J. N. Kutz. Discovering governing equations from data by sparse identification of nonlinear dynamical systems. <i>PNAS</i>, 2016.</li>
+            <li id="ref-cho2014">K. Cho, B. van Merriënboer, C. Gulcehre, D. Bahdanau, F. Bougares, H. Schwenk, and Y. Bengio. Learning phrase representations using RNN encoder-decoder for statistical machine translation. <i>EMNLP</i>, 2014.</li>
+            <li id="ref-fasel2022">U. Fasel, J. N. Kutz, B. W. Brunton, and S. L. Brunton. Ensemble-SINDy: robust sparse model discovery in the low-data, high-noise limit, with active learning and control. <i>Proc. R. Soc. A</i>, 2022.</li>
+            <li id="ref-gao2022">Z. Gao, C. Tan, L. Wu, and S. Z. Li. SimVP: simpler yet better video prediction. <i>CVPR</i>, 2022.</li>
+            <li id="ref-he2016">K. He, X. Zhang, S. Ren, and J. Sun. Deep residual learning for image recognition. <i>CVPR</i>, 2016.</li>
+            <li id="ref-koopman1931">B. O. Koopman. Hamiltonian systems and transformation in Hilbert space. <i>PNAS</i>, 1931.</li>
+            <li id="ref-lorenz1963">E. N. Lorenz. Deterministic nonperiodic flow. <i>Journal of the Atmospheric Sciences</i>, 1963.</li>
+            <li id="ref-shi2015">X. Shi, Z. Chen, H. Wang, D.-Y. Yeung, W.-K. Wong, and W.-C. Woo. Convolutional LSTM network: a machine learning approach for precipitation nowcasting. <i>NeurIPS</i>, 2015.</li>
+            <li id="ref-takens1981">F. Takens. Detecting strange attractors in turbulence. In <i>Dynamical Systems and Turbulence</i>, Lecture Notes in Mathematics, 1981.</li>
+            <li id="ref-wang2017">Y. Wang, M. Long, J. Wang, Z. Gao, and P. S. Yu. PredRNN: recurrent neural networks for predictive learning using spatiotemporal LSTMs. <i>NeurIPS</i>, 2017.</li>
+            <li id="ref-williams2024">J. P. Williams, O. Zahn, and J. N. Kutz. Sensing with shallow recurrent decoder networks. <i>Proc. R. Soc. A</i>, 2024.</li>
+        </ol>
+    </section>
+
+    <p class="more-posts">Next post: <a href="../multiscale-sciml/index.html">The scales RMSE ignores</a></p>
+
+</article>
+</td>
+</tr>
+</table>
+<script src="../../science-bg.js" defer></script>
+</body>
+</html>

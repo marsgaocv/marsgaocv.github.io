@@ -1,0 +1,642 @@
+/* ─── Blog: index + posts ───
+   Follows the Zhuang Liu Lab writing and figure guides: black text, sentence-
+   case labels, no all-caps eyebrows or card shadows, Arial in figures,
+   captions smaller than body text, tables without vertical lines. */
+
+.post,
+.blog-list,
+.blog-intro {
+    --ink: #111;
+    --ink-2: #333;
+    --cite: #0071bc;
+    --fig-font: Arial, Helvetica, sans-serif;
+    --measure: 50rem;
+}
+
+/* ═════════ Index (blog.html) ═════════ */
+.blog-intro {
+    margin: 0.75rem 0 1.25rem;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+}
+
+.blog-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.blog-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 1.75rem;
+    align-items: start;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.blog-entry:last-child {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.blog-date {
+    font-size: 0.82rem;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.blog-entry h3 {
+    margin: 0.2rem 0 0.45rem;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    line-height: 1.45;
+}
+
+.blog-entry h3 a {
+    color: var(--ink);
+}
+
+.blog-entry h3 a:hover {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.blog-dek {
+    margin: 0 0 0.6rem;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: var(--ink-2);
+}
+
+.blog-links {
+    font-size: 0.86rem;
+    margin: 0;
+}
+
+.blog-links .sep,
+.post-links .sep,
+.post-meta .sep {
+    margin: 0 0.4rem;
+    color: #888;
+}
+
+.blog-thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-border);
+}
+
+/* ═════════ Post ═════════ */
+/* Post pages get a wider panel than the rest of the site (960px). */
+body.blog-post table#tlayout {
+    max-width: 1080px;
+}
+
+.post {
+    font-family: var(--font-serif);
+    color: var(--ink);
+}
+
+.post > * {
+    max-width: var(--measure);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.post-back {
+    display: block;
+    margin-top: 1.25rem;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+}
+
+.post-header {
+    padding: 1.5rem 0 1.25rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.post h1 {
+    font-family: var(--font-serif);
+    font-size: 1.8rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.5rem;
+    color: var(--ink);
+}
+
+.post-sub {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+    margin: 0 0 0.9rem;
+}
+
+.post-meta,
+.post-links {
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    color: var(--ink-2);
+    margin: 0.2rem 0 0;
+}
+
+.post p,
+.post li {
+    font-size: 0.96rem;
+    line-height: 1.75;
+}
+
+.post p {
+    margin: 0 auto 1.1rem;
+}
+
+.post .lead {
+    font-size: 1rem;
+    line-height: 1.75;
+}
+
+.post h2 {
+    display: block;
+    position: relative;
+    font-family: var(--font-serif);
+    font-size: 1.22rem;
+    line-height: 1.35;
+    color: var(--ink);
+    margin: 2.75rem auto 0.9rem;
+    padding: 0;
+    border: none;
+    scroll-margin-top: 4rem;
+}
+
+.post h3 {
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    color: var(--ink);
+    margin: 1.9rem auto 0.6rem;
+    scroll-margin-top: 4rem;
+}
+
+.post h2 .sec-num {
+    margin-right: 0.6rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.post .ptitle {
+    font-weight: 700;
+    margin-right: 0.35rem;
+}
+
+.anchor {
+    position: absolute;
+    left: -1.3rem;
+    top: 0;
+    padding-right: 0.4rem;
+    color: #999;
+    font-family: var(--font-sans);
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.post h2:hover .anchor,
+.anchor:focus {
+    opacity: 1;
+    text-decoration: none;
+}
+
+.post a {
+    color: var(--color-accent);
+}
+
+.post a:hover {
+    color: var(--color-primary);
+}
+
+.post a.cite-ref {
+    color: var(--cite);
+}
+
+/* Contents */
+.toc {
+    margin: 0 auto 2rem;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+}
+
+.toc-title {
+    font-weight: 600;
+    margin: 0 0 0.3rem;
+    font-size: 0.9rem;
+}
+
+.toc ol {
+    margin: 0;
+    padding-left: 1.4rem;
+}
+
+.post .toc li {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    line-height: 1.8;
+}
+
+.post .toc a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.post .toc a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+/* Figures */
+.post figure {
+    margin: 2rem auto 2.25rem;
+}
+
+/* Figures stay inside the reading column; tall ones are narrower still. */
+.post figure.fig-md img {
+    max-width: 75%;
+}
+
+.post figure.fig-sm img {
+    max-width: 62%;
+}
+
+.post figure img,
+.post figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+.post figure.diagram svg {
+    max-width: 760px;
+}
+
+.post figcaption {
+    margin: 0.8rem auto 0;
+    max-width: var(--measure);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: var(--ink);
+}
+
+.post .fig-num {
+    font-weight: 700;
+}
+
+/* Math */
+.post .katex-display {
+    margin: 1.2rem 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25rem 0;
+    position: relative; /* contain KaTeX's absolutely positioned MathML */
+}
+
+.post .katex {
+    font-size: 1.04em;
+    position: relative;
+}
+
+/* Tables: no vertical lines, thick rule under the header, centered numbers */
+.table-wrap {
+    overflow-x: auto;
+    margin: 1.75rem auto 0;
+}
+
+.post table.data {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 0 auto;
+    font-family: var(--fig-font);
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    border-top: 1px solid #000;
+    border-bottom: 1px solid #000;
+}
+
+.post table.data th,
+.post table.data td {
+    padding: 0.5rem 0.55rem;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.post table.data th:first-child,
+.post table.data td:first-child {
+    text-align: left;
+}
+
+.post table.data thead th {
+    font-weight: 400;
+    border-bottom: 2px solid #000;
+}
+
+.post table.data tr.group td {
+    border-top: 1px solid #000;
+}
+
+.post .table-caption {
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    line-height: 1.65;
+    margin: 0.7rem auto 2rem;
+}
+
+/* References */
+.references {
+    margin-top: 3rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.references ol {
+    padding-left: 1.4rem;
+    margin: 0;
+}
+
+.post .references li {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    line-height: 1.65;
+    margin-bottom: 0.45rem;
+    scroll-margin-top: 4rem;
+}
+
+/* Cite */
+.cite-box {
+    position: relative;
+}
+
+.cite pre {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    background: #f5f7fb;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--ink);
+}
+
+.cite-copy {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid #000;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.more-posts {
+    margin-top: 2.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+}
+
+/* ═════════ Interactive figures ═════════ */
+.demo-wrap {
+    margin: 2.25rem auto 2.5rem;
+}
+
+.demo {
+    font-family: var(--fig-font);
+    color: var(--ink);
+    background: #f5f7fb;
+    padding: 1rem;
+}
+
+.demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 2rem;
+    margin-bottom: 0.9rem;
+}
+
+.demo-controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.86rem;
+    min-width: 200px;
+    flex: 1 1 220px;
+}
+
+.demo-controls output {
+    font-variant-numeric: tabular-nums;
+}
+
+.demo-controls input[type="range"] {
+    width: 100%;
+    accent-color: #483e8c;
+}
+
+.demo-reset {
+    font: inherit;
+    font-size: 0.82rem;
+    padding: 0.25rem 0.8rem;
+    border: 1px solid #000;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.demo-grid-even {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.demo-panel {
+    background: #fff;
+    padding: 0.7rem 0.8rem;
+    min-width: 0;
+}
+
+.demo-panel-wide {
+    margin-top: 0.75rem;
+}
+
+.post .demo-title,
+.demo-title {
+    font-family: var(--fig-font);
+    font-size: 0.86rem;
+    line-height: 1.4;
+    margin: 0 0 0.4rem;
+}
+
+.demo-panel canvas {
+    display: block;
+    width: 100%;
+}
+
+.demo-eqs {
+    min-height: 5.5rem;
+    overflow-x: auto;
+}
+
+.demo-eqs .katex-display {
+    margin: 0.2rem 0 0.8rem !important;
+}
+
+.post .demo-status {
+    font-family: var(--fig-font);
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin: 0.6rem 0 0;
+}
+
+/* Coefficient matrix */
+.demo-matrix {
+    display: grid;
+    gap: 3px;
+    font-size: 0.8rem;
+    overflow-x: auto;
+}
+
+.mx-row {
+    display: grid;
+    grid-template-columns: 1.6rem repeat(10, minmax(1.4rem, 1fr));
+    gap: 3px;
+    align-items: center;
+}
+
+.mx-term,
+.mx-var {
+    text-align: center;
+    font-style: italic;
+}
+
+.mx-cell {
+    height: 1.35rem;
+    background: #fff;
+    border: 1px solid #000;
+    box-sizing: border-box;
+}
+
+.mx-cell.mx-missed {
+    border: 1.5px dashed #000;
+    background: repeating-linear-gradient(45deg, #fff 0 3px, #ddd 3px 5px);
+}
+
+.mx-key {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+}
+
+.mx-sw {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border: 1px solid #000;
+    vertical-align: -1px;
+    margin: 0 0.25rem 0 0.6rem;
+}
+
+.mx-sw:first-child {
+    margin-left: 0;
+}
+
+.mx-sw-missed {
+    border-style: dashed;
+    background: repeating-linear-gradient(45deg, #fff 0 3px, #ddd 3px 5px);
+}
+
+/* Multiscale series */
+.ms-series {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.post .ms-label {
+    font-family: var(--fig-font);
+    font-size: 0.8rem;
+    margin: 0 0 0.2rem;
+}
+
+.ms-series canvas {
+    display: block;
+    width: 100%;
+}
+
+.demo .table-wrap {
+    margin-top: 0.75rem;
+    background: #fff;
+    padding: 0.25rem 0.6rem;
+}
+
+.post .demo-table {
+    font-size: 0.82rem;
+}
+
+/* ═════════ Responsive ═════════ */
+@media screen and (max-width: 900px) {
+    .ms-series { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media screen and (max-width: 768px) {
+    .blog-entry {
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+    }
+    .blog-entry > a:last-child { order: -1; }
+    .blog-thumb { max-width: 360px; }
+    .post h1 { font-size: 1.6rem; }
+    .post p, .post li { font-size: 0.95rem; }
+    .post figure.fig-md img, .post figure.fig-sm img { max-width: 100%; }
+    .demo-grid, .demo-grid-even { grid-template-columns: 1fr; }
+    .anchor { display: none; }
+    #layout-content .post,
+    #layout-content .blog-list,
+    #layout-content .blog-intro { text-align: left; }
+}
+
+@media screen and (max-width: 480px) {
+    .demo { padding: 0.6rem; }
+    .demo-controls label { min-width: 0; }
+}
+
+/* ═════════ Cover art (blog/demos/art.js) ═════════ */
+.post figure.post-cover {
+    margin: 1rem auto 0;
+}
+
+canvas.post-art {
+    display: block;
+    width: 100%;
+    background: #f5f7fb;
+}
+
+.post-cover canvas.post-art {
+    height: 250px;
+}
+
+.post .post-cover figcaption {
+    font-size: 0.8rem;
+}
+
+canvas.post-art.blog-thumb {
+    height: 140px;
+    border: none;
+}
+
+@media screen and (max-width: 768px) {
+    .post-cover canvas.post-art { height: 200px; }
+    canvas.post-art.blog-thumb { max-width: 360px; height: 160px; }
+}

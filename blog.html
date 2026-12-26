@@ -1,0 +1,63 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+    <meta name="generator" content="jemdoc, see http://jemdoc.jaboc.net/" />
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="jemdoc.css" type="text/css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" type="text/css" />
+    <link rel="stylesheet" href="blog/blog.css" type="text/css" />
+    <title>Blog</title>
+</head>
+<body>
+<table summary="Table for page layout." id="tlayout">
+<tr valign="top">
+<td id="layout-menu">
+    <div class="menu-item"><a href="index.html">Home</a></div>
+    <div class="menu-item"><a href="publication.html">Publications</a></div>
+    <div class="menu-item"><a href="notes.html">Notes</a></div>
+    <div class="menu-item"><a href="blog.html" class="current">Blog</a></div>
+    <div class="menu-item"><a href="research.html">Research</a></div>
+</td>
+<td id="layout-content">
+    <div id="toptitle">
+        <h1>Blog</h1>
+    </div>
+    <p class="blog-intro">Longer explanations of my papers, with figures and small interactive demos that run in the browser.</p>
+
+    <ul class="blog-list">
+        <li class="blog-entry">
+            <div>
+                <div class="blog-date">December 25, 2026</div>
+                <h3><a href="blog/multiscale-sciml/index.html">The scales RMSE ignores</a></h3>
+                <p class="blog-dek">Root-mean-square error weights each scale by its energy, so four very different
+                reconstructions can share one score. Scoring every frequency band with equal weight shows that three
+                sparse-sensing networks on sea-surface temperature do not beat ridge regression, and points to a
+                correction that does.</p>
+                <p class="blog-links"><a href="blog/multiscale-sciml/index.html">Read</a><span class="sep">&middot;</span><a href="https://arxiv.org/abs/2612.25079">paper</a><span class="sep">&middot;</span><a href="https://github.com/Capella22/Multi-scale_modeling">code</a></p>
+            </div>
+            <a href="blog/multiscale-sciml/index.html"><canvas class="post-art blog-thumb" data-art="multiscale" role="img" aria-label="Animated two-scale Lorenz-96 rings"></canvas></a>
+        </li>
+
+        <li class="blog-entry">
+            <div>
+                <div class="blog-date">December 25, 2026</div>
+                <h3><a href="blog/sindy-shred/index.html">Sparse sensors, sparse equations</a></h3>
+                <p class="blog-dek">SINDy-SHRED reconstructs a full field from a few sensors and, in the same network,
+                learns a sparse differential equation for its latent dynamics. The result is small, stable over long
+                rollouts, and readable term by term.</p>
+                <p class="blog-links"><a href="blog/sindy-shred/index.html">Read</a><span class="sep">&middot;</span><a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">paper</a><span class="sep">&middot;</span><a href="https://github.com/gaoliyao/sindy-shred">code</a><span class="sep">&middot;</span><a href="https://colab.research.google.com/drive/1Xxw3P_x9a8iKZ6RPe2ZfTb8rJoWtPwTK?usp=sharing">Colab</a></p>
+            </div>
+            <a href="blog/sindy-shred/index.html"><canvas class="post-art blog-thumb" data-art="sindy" role="img" aria-label="Animated latent orbit learned on sea-surface temperature"></canvas></a>
+        </li>
+    </ul>
+</td>
+</tr>
+</table>
+<script src="blog/demos/art.js" defer></script>
+<script src="science-bg.js" defer></script>
+</body>
+</html>
