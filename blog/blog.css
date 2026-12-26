@@ -614,7 +614,7 @@ body.blog-post table#tlayout {
 
 /* ═════════ Cover art (blog/demos/art.js) ═════════ */
 .post figure.post-cover {
-    margin: 1rem auto 0;
+    margin: 1.75rem auto 2rem;
 }
 
 canvas.post-art {
