@@ -35,12 +35,11 @@
     <a class="post-back" href="../../blog.html">&larr; All posts</a>
 
     <figure class="post-cover">
-        <canvas class="post-art" data-art="sindy" role="img" aria-label="Animated cover: an ocean temperature field with three sensors, their scrolling histories, a rotating latent orbit with a dashed forecast, and the sparse coefficient matrix of the learned equations."></canvas>
-        <figcaption>The SINDy-SHRED pipeline, running live in your browser. From left: a temperature field with three
-        sensors; the sensor histories; the latent state, which follows the sparse ODE learned on global sea-surface
-        temperature (Section 5), with a dashed forecast from integrating that ODE forward; and the coefficient matrix
-        &Xi; of the learned equations. Only 6 of 30 library terms are active, and each cell is shaded by its current
-        contribution. The field here is a schematic decoder, not the trained one.</figcaption>
+        <canvas class="post-art" data-art="sindy" role="img" aria-label="Animated cover: an ocean temperature field with white isotherms, slowly changing with the seasons, sampled by three sensors."></canvas>
+        <figcaption>A temperature field whose seasons are set by the sparse latent equations SINDy-SHRED learns on
+        global sea-surface temperature (Section 5), integrated live in your browser. The three white dots are sensors.
+        The spatial patterns are drawn by hand to stand in for the trained decoder; only the timing comes from the
+        learned model.</figcaption>
     </figure>
 
     <header class="post-header">
@@ -342,7 +341,7 @@
         </ol>
     </section>
 
-    <p class="more-posts">Next post: <a href="../multiscale-sciml/index.html">Every scale counts</a></p>
+    <p class="more-posts">Next post: <a href="../multiscale-sciml/index.html">Multiscale modeling requires rethinking evaluation</a></p>
 
 </article>
 </td>

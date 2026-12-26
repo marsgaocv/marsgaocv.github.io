@@ -17,7 +17,7 @@
     <script defer src="../demos/plot.js"></script>
     <script defer src="../demos/art.js"></script>
     <script defer src="../demos/multiscale-demo.js"></script>
-    <title>Every scale counts</title>
+    <title>Multiscale modeling requires rethinking evaluation</title>
 </head>
 <body class="blog-post">
 <table summary="Table for page layout." id="tlayout">
@@ -35,16 +35,14 @@
     <a class="post-back" href="../../blog.html">&larr; All posts</a>
 
     <figure class="post-cover">
-        <canvas class="post-art" data-art="multiscale" role="img" aria-label="Animated cover: two-scale Lorenz-96 rings, the slow and fast bands of one site with two reconstructions, and bars showing equal overall error but different band errors."></canvas>
-        <figcaption>The idea of the paper, running live on the two-scale Lorenz-96 system from Section 2. One site is
-        split into a slow band and a fast band (each drawn on its own scale). Model A (blue) drops the fast band; model
-        B (orange) keeps it but damps the slow band, with the damping chosen so both have the same NRMSE. The bars show
-        that equal NRMSE hides opposite failures: per-band normalized error is large for A in the fast band and small
-        for B in the slow band.</figcaption>
+        <canvas class="post-art" data-art="multiscale" role="img" aria-label="Animated cover: a space-time picture of the two-scale Lorenz-96 system that separates into a slow layer and a fast layer and merges back."></canvas>
+        <figcaption>The two-scale Lorenz-96 system from Section 2, integrated live in your browser. Time runs left to
+        right and each row is one of 256 fast sites. Every few seconds the field separates into its slow scales
+        (purple) and fast scales (orange and blue), the two parts that a single error score adds together.</figcaption>
     </figure>
 
     <header class="post-header">
-        <h1>Every scale counts</h1>
+        <h1>Multiscale modeling requires rethinking evaluation</h1>
         <p class="post-sub">Why multiscale scientific machine learning needs evaluation, and design, resolved by scale.</p>
         <p class="post-meta">Mars Gao<span class="sep">&middot;</span>December 25, 2026<span class="sep">&middot;</span><span data-reading-time></span></p>
         <p class="post-links">Based on Bao, Zhang, Gao, and Kutz, arXiv 2026:
