@@ -843,6 +843,19 @@ body.research-page table#tlayout {
     margin: 0 auto;
 }
 
+/* Slightly narrower than the column, centered (figures 1 and 3). */
+.research-figure--sm .research-panels,
+.research-figure--sm > img {
+    max-width: 85%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media screen and (max-width: 768px) {
+    .research-figure--sm .research-panels,
+    .research-figure--sm > img { max-width: 100%; }
+}
+
 .research-panels {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
