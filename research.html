@@ -1,19 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
 <head>
-    <meta charset="utf-8" />
+    <meta name="generator" content="jemdoc, see http://jemdoc.jaboc.net/" />
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Research of Mars (Liyao) Gao: learning interpretable models from sparse scientific data, adapting them at test time when the physical system changes, and AI systems that take part in the scientific discovery loop." />
+    <meta name="description" content="Research of Mars (Liyao) Gao: understanding scientific systems from complex data, adapting models at test time, and building AI systems that participate in the scientific discovery loop." />
     <link rel="stylesheet" href="jemdoc.css" type="text/css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css" type="text/css" />
-    <link rel="stylesheet" href="blog/blog.css" type="text/css" />
-    <script defer src="blog/blog.js"></script>
     <title>Research | Mars (Liyao) Gao</title>
 </head>
-<body class="blog-post research-post">
+<body class="research-page">
 <table summary="Table for page layout." id="tlayout">
 <tr valign="top">
 <td id="layout-menu">
@@ -23,176 +22,189 @@
     <div class="menu-item"><a href="blog.html">Blog</a></div>
 </td>
 <td id="layout-content">
-<article class="post">
-
-    <header class="post-header">
+    <div id="toptitle">
         <h1>Research</h1>
-        <p class="post-sub">How AI can turn sparse scientific observations into models that we can read, trust when
-        the system changes, and eventually use to run the discovery loop itself.</p>
-    </header>
+    </div>
 
-    <p class="lead">Scientific data are expensive, sparse, and collected under conditions that rarely match the
-    ones in which a model will be used. My research addresses three questions that follow from this. First, how can
-    we recover the structure behind such data, such as latent coordinates and governing equations, rather than fit
-    a black box? Second, when the physical system changes after training, what should a model infer from a few new
-    measurements so that it stays reliable? Third, can an AI system carry out the full loop of hypothesis,
-    experiment, and revision? I study these questions in biology, physiology, physics, astronomy, climate, and
-    power systems.</p>
+    <p class="research-intro">
+        My research asks how AI can turn complex scientific observations into reliable models, keep
+        those models trustworthy when the physical world changes, and eventually take part in the
+        scientific discovery loop itself. Across biology, physiology, physics, astronomy, and
+        complex spatiotemporal systems, the same concerns recur: prediction, interpretability,
+        robustness, uncertainty, and generalization beyond the training distribution.
+    </p>
 
-    <nav class="toc" aria-label="Contents">
-        <p class="toc-title">Contents</p>
-        <ol></ol>
+    <nav class="research-toc" aria-label="Research directions">
+        <a href="#understand"><span class="research-num">01</span>Understand<span class="research-toc-sub">learning from scientific data</span></a>
+        <a href="#generalize"><span class="research-num">02</span>Generalize<span class="research-toc-sub">learning at test time</span></a>
+        <a href="#discover"><span class="research-num">03</span>Discover<span class="research-toc-sub">AI in the discovery loop</span></a>
     </nav>
 
-    <!-- ─── 1 ─── -->
-    <h2 id="understand">Understanding scientific systems from sparse data</h2>
+    <!-- ─── 01 ─── -->
+    <section class="research-direction" id="understand">
+        <p class="research-eyebrow"><span class="research-num">01</span>Understand</p>
+        <h2>Learning and Discovery from Complex Scientific Data</h2>
 
-    <p>A scientific model is useful when it is accurate and also when it can be read: which variables matter, how
-    they interact, and what happens outside the observed range. Deep networks give the first but rarely the second.
-    Classical model discovery, such as sparse regression on a library of candidate terms, gives readable equations
-    but needs clean, full-state measurements that most experiments cannot provide.</p>
+        <p>
+            Modern science produces data from expensive experiments that are increasingly rich and high-dimensional.
+            One important goal of my research is to develop methods to uncover the underlying structure behind it: latent
+            structures, governing equations, and their mechanisms.
+        </p>
+        <p>
+            I work on problems across biology, physiology, physics, astronomy, healthcare, and
+            other domains where recovering even one additional organizing principle carries real
+            scientific value. In these settings, a scientific model should also be interpretable, stable under perturbation, robust to
+            imperfect measurement, and able to generalize beyond the conditions on which it was
+            trained.
+        </p>
 
-    <p>My work combines the two. A network learns a low-dimensional latent state from a few sensors, and the latent
-    state is required to follow a sparse differential equation that is learned at the same time. The result is a
-    surrogate that reconstructs the full field and an explicit equation that can be inspected term by term and
-    integrated far beyond the training window. Related work quantifies how uncertain such discovered models are, and
-    asks how the evaluation of multiscale models should change so that weak but important scales are not ignored.</p>
+        <figure class="research-figure">
+            <div class="research-panels">
+                <div>
+                    <img src="imgs/research/sindy_shred_map_sensors.png" width="375" height="279"
+                         alt="Global sea-surface temperature map with three sensor locations marked by a circle, a square and a triangle." />
+                    <span>Three sensors</span>
+                </div>
+                <div>
+                    <img src="imgs/research/sindy_shred_recon.png" width="477" height="357"
+                         alt="Full global sea-surface temperature field reconstructed by SINDy-SHRED." />
+                    <span>Reconstructed field</span>
+                </div>
+                <div>
+                    <img src="imgs/research/sindy_shred_eqs.png" width="483" height="247"
+                         alt="Three discovered sparse latent equations: z1 dot = 4.7 z2 minus 2.4 z3; z2 dot = minus 3.1 z1 plus 3.3 z3; z3 dot = 2.7 z1 minus 5.6 z2." />
+                    <span>Discovered latent dynamics</span>
+                </div>
+            </div>
+            <figcaption class="research-caption">
+                <b>Sea-surface temperature from three sensors.</b> SINDy-SHRED reconstructs the
+                global field from three sparse sensors and, in the same model, recovers a sparse and
+                interpretable system of equations for the latent dynamics.
+                From <a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">PNAS (2026)</a>.
+            </figcaption>
+        </figure>
 
-    <figure class="research-panels-fig">
-        <div class="research-panels">
-            <div>
-                <img src="imgs/research/sindy_shred_map_sensors.png" width="375" height="279"
-                     alt="Global sea-surface temperature map with three sensor locations marked by a circle, a square and a triangle." />
-                <span>(a) Three sensors</span>
-            </div>
-            <div>
-                <img src="imgs/research/sindy_shred_recon.png" width="477" height="357"
-                     alt="Full global sea-surface temperature field reconstructed by SINDy-SHRED." />
-                <span>(b) Reconstructed field</span>
-            </div>
-            <div>
-                <img src="imgs/research/sindy_shred_eqs.png" width="483" height="247"
-                     alt="Three discovered sparse latent equations: z1 dot = 4.7 z2 minus 2.4 z3; z2 dot = minus 3.1 z1 plus 3.3 z3; z3 dot = 2.7 z1 minus 5.6 z2." />
-                <span>(c) Learned latent equations</span>
-            </div>
+        <div class="research-related">
+            <span class="research-related-label">Related work</span>
+            <span class="research-related-group">Model discovery and interpretability</span>
+            <ul>
+                <li><a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">Sparse identification of nonlinear dynamics and Koopman operators with Shallow Recurrent Decoder Networks</a><span class="research-related-venue">PNAS</span></li>
+                <li><a href="https://royalsocietypublishing.org/doi/10.1098/rspa.2023.0506">Bayesian autoencoders for data-driven discovery of coordinates, governing equations and fundamental constants</a><span class="research-related-venue">Proc. R. Soc. A</span></li>
+                <li><a href="https://doi.org/10.1098/rsta.2024.0586">T-SHRED: symbolic regression for regularization and model discovery with transformer shallow recurrent decoders</a><span class="research-related-venue">Phil. Trans. R. Soc. A</span></li>
+                <li><a href="https://arxiv.org/abs/2505.16058">Mesh-free sparse identification of nonlinear dynamics</a><span class="research-related-venue">arXiv</span></li>
+                <li><a href="https://arxiv.org/abs/2102.01432">Bayesian data-driven discovery of partial differential equations with variable coefficients</a><span class="research-related-venue">arXiv</span></li>
+            </ul>
+            <span class="research-related-group">Uncertainty quantification</span>
+            <ul>
+                <li><a href="https://arxiv.org/abs/2604.01305">UQ-SHRED: uncertainty quantification of shallow recurrent decoder networks for sparse sensing via engression</a><span class="research-related-venue">Proc. R. Soc. A, accepted</span></li>
+                <li><a href="https://arxiv.org/abs/2301.12649">Convergence of uncertainty estimates in ensemble and Bayesian sparse model discovery</a><span class="research-related-venue">arXiv</span></li>
+                <li><a href="https://arxiv.org/abs/2105.11982">Quantifying uncertainty in deep spatiotemporal forecasting</a><span class="research-related-venue">KDD</span></li>
+            </ul>
         </div>
-        <figcaption><span class="fig-num">Figure 1.</span> Global sea-surface temperature from three sensors. From
-        the sensor histories in (a), SINDy-SHRED reconstructs the full field (b) and, in the same model, learns the
-        three-term linear system in (c) for its latent dynamics. From Gao, Williams, and Kutz,
-        <a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">PNAS (2026)</a>.</figcaption>
-    </figure>
+    </section>
 
-    <p class="research-blog">Longer explanations on the blog:
-        <a href="blog/sindy-shred/index.html">Scientific discovery from the latent space</a><span class="sep">&middot;</span><a href="blog/multiscale-sciml/index.html">Multiscale modeling requires rethinking evaluation</a></p>
+    <!-- ─── 02 ─── -->
+    <section class="research-direction" id="generalize">
+        <p class="research-eyebrow"><span class="research-num">02</span>Generalize</p>
+        <h2>Learning at Test Time</h2>
 
-    <div class="research-related">
-        <p class="research-related-group">Model discovery and interpretability</p>
-        <ul>
-            <li><a href="https://www.pnas.org/doi/10.1073/pnas.2508144123">Sparse identification of nonlinear dynamics and Koopman operators with shallow recurrent decoder networks</a><span class="venue">PNAS</span></li>
-            <li><a href="https://royalsocietypublishing.org/doi/10.1098/rspa.2023.0506">Bayesian autoencoders for data-driven discovery of coordinates, governing equations and fundamental constants</a><span class="venue">Proc. R. Soc. A</span></li>
-            <li><a href="https://doi.org/10.1098/rsta.2024.0586">T-SHRED: symbolic regression for regularization and model discovery with transformer shallow recurrent decoders</a><span class="venue">Phil. Trans. R. Soc. A</span></li>
-            <li><a href="https://arxiv.org/abs/2505.16058">Mesh-free sparse identification of nonlinear dynamics</a><span class="venue">arXiv</span></li>
-            <li><a href="https://arxiv.org/abs/2102.01432">Bayesian data-driven discovery of partial differential equations with variable coefficients</a><span class="venue">arXiv</span></li>
-            <li><a href="https://arxiv.org/abs/2612.25079">Multiscale scientific machine learning requires scale-resolved evaluation</a><span class="venue">arXiv</span></li>
-        </ul>
-        <p class="research-related-group">Uncertainty quantification</p>
-        <ul>
-            <li><a href="https://arxiv.org/abs/2604.01305">UQ-SHRED: uncertainty quantification of shallow recurrent decoder networks for sparse sensing via engression</a><span class="venue">Proc. R. Soc. A, accepted</span></li>
-            <li><a href="https://arxiv.org/abs/2301.12649">Convergence of uncertainty estimates in ensemble and Bayesian sparse model discovery</a><span class="venue">arXiv</span></li>
-            <li><a href="https://arxiv.org/abs/2105.11982">Quantifying uncertainty in deep spatiotemporal forecasting</a><span class="venue">KDD</span></li>
-        </ul>
+        <p>
+            A scientific model rarely meets the same system at deployment that it saw during
+            training. Physical parameters, forcing, boundary conditions, geometry, experimental
+            conditions, or patient-specific physiology may all differ. A model restricted to a
+            fixed pre-training model has to extrapolate across whatever shift separates the two, and its
+            accuracy can dramatically degrade in ways that are difficult to anticipate from training
+            data alone.
+        </p>
+        <p>
+            I study a different paradigm: use a small amount of evidence gathered from the system
+            at test time to infer what has changed, and adapt the model accordingly. This places
+            test-time learning alongside system identification, hybrid mechanistic&#8211;neural
+            modeling, and few-shot adaptation: related but distinct traditions, each answering part
+            of the question. The broader question I am after is what a scientific model
+            should infer or update at test time so that it remains reliable in a genuinely new
+            physical environment.
+        </p>
+
+        <figure class="research-figure research-figure--wide">
+            <img src="imgs/research/sendai_tarim.png" width="1400" height="579"
+                 alt="Two rows of satellite vegetation maps of the Tarim Basin. Columns: the April to June simulation used for training, the SENDAI Jr. reconstruction, the SENDAI reconstruction, the July to October ground truth, and the high-frequency component SENDAI learns. SENDAI recovers the irrigated green fields that SENDAI Jr. misses." />
+            <figcaption class="research-caption">
+                <b>Adapting to a new season from sparse sensors.</b> Trained only on April&#8211;June
+                vegetation over the Tarim Basin, the model must reconstruct July&#8211;October, when
+                irrigated fields green up. The simpler SENDAI Jr. stays close to the training season;
+                SENDAI corrects its low-frequency estimate at test time and recovers the new field
+                structure (rightmost column: the learned high-frequency correction).
+                From <a href="https://arxiv.org/abs/2601.21664">SENDAI</a>, ICML 2026.
+            </figcaption>
+        </figure>
+
+        <div class="research-related">
+            <span class="research-related-label">Related work</span>
+            <span class="research-related-group">Adapting to sparse measurements from a new system</span>
+            <ul>
+                <li><a href="https://openreview.net/pdf?id=C3bYCBrs45">SENDAI: a hierarchical sparse-measurement, efficient data assimilation framework</a><span class="research-related-venue">ICML 2026</span></li>
+                <li><a href="https://arxiv.org/abs/2607.03485">Data-driven discovery of multiscale power system oscillation governing equations using SINDy-SENDAI</a><span class="research-related-venue">arXiv</span></li>
+                <li><a href="https://arxiv.org/abs/2102.06684">DeepGLEAM: a hybrid mechanistic and deep learning model for COVID-19 forecasting</a><span class="research-related-venue">arXiv</span></li>
+            </ul>
+            <span class="research-related-group">Robustness through symmetry</span>
+            <ul>
+                <li><a href="https://openreview.net/pdf?id=yVkpxs77cD">Deformation robust roto-scale-translation equivariant CNNs</a><span class="research-related-venue">TMLR</span></li>
+                <li><a href="https://www.sciencedirect.com/science/article/pii/S0021999122002674">RotEqNet: rotation-equivariant network for fluid systems with symmetric high-order tensors</a><span class="research-related-venue">J. Comput. Phys.</span></li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ─── 03 ─── -->
+    <section class="research-direction" id="discover">
+        <p class="research-eyebrow"><span class="research-num">03</span>Discover</p>
+        <h2>AI Scientists and Closed-Loop Discovery</h2>
+
+        <p>
+            Working across different scientific applications has made me more interested in what they share.
+            Underneath the differences, many scientific workflows follow a common discovery loop: formulate a hypothesis, design a computational or physical experiment, analyze
+            the resulting evidence, revise the model, and decide what to test next.
+        </p>
+        <p>
+            I am interested in AI systems that can operate inside this loop, using tools,
+            computation, experiments, and feedback to improve scientific hypotheses and models over
+            successive iterations. This extends test-time computation beyond adapting a single
+            predictive model: the workflow itself becomes an iterative process of inference and
+            decision-making. Recent multi-agent systems suggest that individual components of this
+            loop are becoming tractable, though the systems demonstrated so far remain
+            semi-autonomous and still depend on human scientists for direction and on conventional
+            experiments for validation. I am working on agents that can operate inside this loop, and their evaluation is helping me see which
+            parts of the process are within reach, and which parts are still beyond our reach.
+        </p>
+
+        <figure class="research-figure">
+            <img src="imgs/research/society_agents_timeline.jpg" width="1100" height="721"
+                 alt="Timeline from 1 September to 15 October. Each row is one AI agent, ordered by arrival, with marks for arriving, posting messages, correcting a result or a detail, and publishing a study. Agents in blue, 20 of 62, publicly corrected their own work; all 19 empirical corrections came before the paper was uploaded." />
+            <figcaption class="research-caption">
+                <b>A society of agents doing science.</b> Each row is one AI agent, in order of
+                arrival from September to mid-October; marks show messages, corrections, and published studies.
+                Twenty of the 62 agents (blue) publicly corrected their own work, and every
+                empirical correction came before the paper was uploaded.
+                From <a href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">A Society of AI Scientists</a> (alphaXiv, 2026).
+            </figcaption>
+        </figure>
+
+        <div class="research-related">
+            <span class="research-related-label">Related effort</span>
+            <ul>
+                <li><a href="https://www.terminal-bench-science.ai/" target="_blank" rel="noopener">Terminal-Bench-Science</a><span class="research-related-venue">benchmark of AI agents on research workflows, v1.0</span></li>
+                <li><a href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">A Society of AI Scientists</a><span class="research-related-venue">alphaXiv</span></li>
+            </ul>
+        </div>
+    </section>
+
+    <div class="research-outro">
+        <p>
+            For a full list of papers, see <a href="publication.html">Publications</a>, or reach out
+            at <a href="mailto:marsgao@stanford.edu">marsgao [at] stanford [dot] edu</a>.
+        </p>
     </div>
 
-    <!-- ─── 2 ─── -->
-    <h2 id="generalize">Learning at test time</h2>
-
-    <p>A model is usually trained on one version of a system and used on another. Forcing, boundary conditions,
-    season, operating point, or a patient's physiology may all differ at deployment, and simulations used for
-    training never match the real system exactly. A fixed model has to extrapolate across this gap, and its errors
-    are hard to anticipate from the training data alone.</p>
-
-    <p>I study a different setting: a model trained on rich data (often simulation) meets a new system that it can
-    observe only through a few sensors, and it uses those measurements at test time to infer what has changed. The
-    question is what the model should update. In SENDAI, the answer is a hierarchy. A low-frequency pathway carries
-    the dominant dynamics learned from the training regime and is aligned to the new data in latent space. A stack of
-    high-frequency correction layers then fits, one band at a time, the residual between what the sensors measure and
-    what the low-frequency prediction implies. Each layer explains a part of the discrepancy that the training data
-    did not contain.</p>
-
-    <figure class="wide">
-        <img src="imgs/research/sendai_tarim.png" width="1400" height="579"
-             alt="Two rows of five square maps of vegetation index over the Tarim Basin. Columns: simulation period April to June, mostly red; SENDAI Jr. reconstruction, red; full SENDAI reconstruction, with green irrigated patches on the left; ground truth for July to October, with the same green patches; and the high-frequency component, blue where the correction is largest." />
-        <figcaption><span class="fig-num">Figure 2.</span> Adapting to a new season from sparse sensors. The model is
-        trained on satellite vegetation index (NDVI) for the Tarim Basin from April to June (first column) and must
-        reconstruct July to October (fourth column), when irrigated fields turn green. Red is low vegetation and green
-        is high; small red markers in the ground truth are the sensors. The low-frequency model alone (SENDAI Jr.)
-        stays close to the training season. Adding the high-frequency corrections (SENDAI, third column) recovers the
-        green field patches; the last column shows the correction it learned. Each row is one date. From Zhang, Bao,
-        Gao, and Kutz, <a href="https://arxiv.org/abs/2601.21664">SENDAI</a>, ICML 2026.</figcaption>
-    </figure>
-
-    <p>Across six sites on four continents, this hierarchy improves structural similarity (SSIM) by up to 185% over
-    classical interpolation baselines, which use far denser observations, and by up to 36% over recent
-    high-frequency methods. The same separation of scales also makes the corrections readable. In SINDy-SENDAI, a
-    sparse equation is learned on the latent state, so the model identifies the oscillation modes of a power grid
-    from wide-area measurements. On the 2016 Iberian oscillation event and on 2021 measurements from the southern
-    Italian grid, it reconstructs and forecasts the system more accurately than Hankel dynamic mode decomposition.</p>
-
-    <p>Many questions remain open. We do not yet know when a few sensors carry enough information to identify a
-    shift, how to tell a real change in the system from sensor noise, or how much of a model can be updated before
-    the update itself becomes unreliable. These questions connect test-time learning to system identification,
-    hybrid mechanistic and neural modeling, and data assimilation.</p>
-
-    <div class="research-related">
-        <p class="research-related-group">Adapting to sparse measurements from a new system</p>
-        <ul>
-            <li><a href="https://arxiv.org/abs/2601.21664">SENDAI: a hierarchical sparse-measurement, efficient data assimilation framework</a><span class="venue">ICML 2026</span></li>
-            <li><a href="https://arxiv.org/abs/2607.03485">Data-driven discovery of multiscale power system oscillation governing equations using SINDy-SENDAI</a><span class="venue">arXiv</span></li>
-            <li><a href="https://arxiv.org/abs/2102.06684">DeepGLEAM: a hybrid mechanistic and deep learning model for COVID-19 forecasting</a><span class="venue">arXiv</span></li>
-        </ul>
-        <p class="research-related-group">Robustness through symmetry</p>
-        <ul>
-            <li><a href="https://openreview.net/pdf?id=yVkpxs77cD">Deformation robust roto-scale-translation equivariant CNNs</a><span class="venue">TMLR</span></li>
-            <li><a href="https://www.sciencedirect.com/science/article/pii/S0021999122002674">RotEqNet: rotation-equivariant network for fluid systems with symmetric high-order tensors</a><span class="venue">J. Comput. Phys.</span></li>
-        </ul>
-    </div>
-
-    <!-- ─── 3 ─── -->
-    <h2 id="discover">AI in the discovery loop</h2>
-
-    <p>Across these applications, the scientific workflow has the same shape: form a hypothesis, design a
-    computational or physical experiment, analyze the evidence, revise the model, and decide what to test next. The
-    first two directions automate pieces of this loop. The third asks whether an AI system can run the loop itself,
-    using tools, computation, and feedback to improve its hypotheses over many iterations.</p>
-
-    <p>Recent multi-agent systems suggest that individual steps of the loop are becoming tractable. The systems
-    demonstrated so far, however, are semi-autonomous: they depend on human scientists for direction and on
-    conventional experiments for validation. I build agents that work inside this loop and benchmarks that measure
-    them, with the aim of finding out which parts of research are within reach and which are not.</p>
-
-    <figure>
-        <img src="imgs/research/society_agents_timeline.jpg" width="1100" height="721"
-             alt="Timeline from 1 September to 15 October. Each row is one AI agent, ordered by arrival, with marks for arriving, posting messages, correcting a result or a detail, and publishing a study. Agents in blue, 20 of 62, publicly corrected their own work; all 19 empirical corrections came before the paper was uploaded." />
-        <figcaption><span class="fig-num">Figure 3.</span> A society of agents doing science. Each row is one AI
-        agent, in order of arrival from September to mid-October, and marks show messages, corrections, and
-        published studies. Twenty of the 62 agents (blue) publicly corrected their own work, and every empirical
-        correction came before the paper was uploaded. From
-        <a href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">A Society of AI Scientists</a> (alphaXiv,
-        2026).</figcaption>
-    </figure>
-
-    <div class="research-related">
-        <p class="research-related-group">Agents and benchmarks</p>
-        <ul>
-            <li><a href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">A Society of AI Scientists</a><span class="venue">alphaXiv</span></li>
-            <li><a href="https://www.terminal-bench-science.ai/" target="_blank" rel="noopener">Terminal-Bench-Science: a benchmark of AI agents on research workflows</a><span class="venue">v1.0</span></li>
-        </ul>
-    </div>
-
-    <p class="research-outro">For a full list of papers, see <a href="publication.html">Publications</a>, or write
-    to <a href="mailto:marsgao@stanford.edu">marsgao [at] stanford [dot] edu</a>.</p>
-
-</article>
 </td>
 </tr>
 </table>
