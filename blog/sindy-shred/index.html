@@ -17,7 +17,7 @@
     <script defer src="../demos/plot.js"></script>
     <script defer src="../demos/art.js"></script>
     <script defer src="../demos/sindy-demo.js"></script>
-    <title>Sparse sensors, sparse equations</title>
+    <title>Scientific discovery from the latent space</title>
 </head>
 <body class="blog-post">
 <table summary="Table for page layout." id="tlayout">
@@ -35,14 +35,16 @@
     <a class="post-back" href="../../blog.html">&larr; All posts</a>
 
     <figure class="post-cover">
-        <canvas class="post-art" data-art="sindy" role="img" aria-label="Animated cover: three scrolling sensor traces feed a rotating three-dimensional orbit, the latent dynamics SINDy-SHRED learns on sea-surface temperature."></canvas>
-        <figcaption>The latent ODE that SINDy-SHRED learns on global sea-surface temperature (the equations in
-        Section 5), integrated live in your browser. Left: three sensor read-outs. Right: the latent orbit, one loop per
-        year.</figcaption>
+        <canvas class="post-art" data-art="sindy" role="img" aria-label="Animated cover: an ocean temperature field with three sensors, their scrolling histories, a rotating latent orbit with a dashed forecast, and the sparse coefficient matrix of the learned equations."></canvas>
+        <figcaption>The SINDy-SHRED pipeline, running live in your browser. From left: a temperature field with three
+        sensors; the sensor histories; the latent state, which follows the sparse ODE learned on global sea-surface
+        temperature (Section 5), with a dashed forecast from integrating that ODE forward; and the coefficient matrix
+        &Xi; of the learned equations. Only 6 of 30 library terms are active, and each cell is shaded by its current
+        contribution. The field here is a schematic decoder, not the trained one.</figcaption>
     </figure>
 
     <header class="post-header">
-        <h1>Sparse sensors, sparse equations</h1>
+        <h1>Scientific discovery from the latent space</h1>
         <p class="post-sub">How SINDy-SHRED reconstructs a full field from a few sensors and, in the same network, learns a short system of equations for it.</p>
         <p class="post-meta">Mars Gao<span class="sep">&middot;</span>December 25, 2026<span class="sep">&middot;</span><span data-reading-time></span></p>
         <p class="post-links">Based on Gao, Williams, and Kutz, PNAS 2026:
@@ -340,7 +342,7 @@
         </ol>
     </section>
 
-    <p class="more-posts">Next post: <a href="../multiscale-sciml/index.html">The scales RMSE ignores</a></p>
+    <p class="more-posts">Next post: <a href="../multiscale-sciml/index.html">Every scale counts</a></p>
 
 </article>
 </td>

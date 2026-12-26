@@ -17,7 +17,7 @@
     <script defer src="../demos/plot.js"></script>
     <script defer src="../demos/art.js"></script>
     <script defer src="../demos/multiscale-demo.js"></script>
-    <title>The scales RMSE ignores</title>
+    <title>Every scale counts</title>
 </head>
 <body class="blog-post">
 <table summary="Table for page layout." id="tlayout">
@@ -35,14 +35,16 @@
     <a class="post-back" href="../../blog.html">&larr; All posts</a>
 
     <figure class="post-cover">
-        <canvas class="post-art" data-art="multiscale" role="img" aria-label="Animated cover: two-scale Lorenz-96 drawn as a smooth inner ring of 8 slow variables and a jagged outer ring of 256 fast variables, beside a scrolling trace of one site."></canvas>
-        <figcaption>The two-scale Lorenz-96 system from Section 2, integrated live in your browser. Left: 8 slow
-        variables (inner ring) and 256 fast variables (outer ring). Right: one site over time (black) and its slow part
-        (purple). The fast band is 15% of the variance and easy to lose.</figcaption>
+        <canvas class="post-art" data-art="multiscale" role="img" aria-label="Animated cover: two-scale Lorenz-96 rings, the slow and fast bands of one site with two reconstructions, and bars showing equal overall error but different band errors."></canvas>
+        <figcaption>The idea of the paper, running live on the two-scale Lorenz-96 system from Section 2. One site is
+        split into a slow band and a fast band (each drawn on its own scale). Model A (blue) drops the fast band; model
+        B (orange) keeps it but damps the slow band, with the damping chosen so both have the same NRMSE. The bars show
+        that equal NRMSE hides opposite failures: per-band normalized error is large for A in the fast band and small
+        for B in the slow band.</figcaption>
     </figure>
 
     <header class="post-header">
-        <h1>The scales RMSE ignores</h1>
+        <h1>Every scale counts</h1>
         <p class="post-sub">Why multiscale scientific machine learning needs evaluation, and design, resolved by scale.</p>
         <p class="post-meta">Mars Gao<span class="sep">&middot;</span>December 25, 2026<span class="sep">&middot;</span><span data-reading-time></span></p>
         <p class="post-links">Based on Bao, Zhang, Gao, and Kutz, arXiv 2026:
@@ -287,7 +289,7 @@
         </ol>
     </section>
 
-    <p class="more-posts">Previous post: <a href="../sindy-shred/index.html">Sparse sensors, sparse equations</a></p>
+    <p class="more-posts">Previous post: <a href="../sindy-shred/index.html">Scientific discovery from the latent space</a></p>
 
 </article>
 </td>
