@@ -72,7 +72,7 @@ Push to GitHub and enable GitHub Pages in repository settings:
 ```
 ├── index.html          # Home page
 ├── publication.html    # Full publication list
-├── research.html          # Research overview (blog layout, test-time demo)
+├── research.html
 ├── blog.html           # Blog index (one <li class="blog-entry"> per post)
 ├── blog/
 │   ├── blog.css        # Post + index styles (layered on styles.css)
