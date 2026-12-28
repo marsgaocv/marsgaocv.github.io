@@ -1,6 +1,6 @@
 /*
  * Generative cover art for the blog, computed live from each paper's own
- * dynamics. Mount with <canvas class="post-art" data-art="sindy|multiscale">.
+ * dynamics. Mount with <canvas class="post-art" data-art="sindy|multiscale|replica">.
  *
  * sindy:      a schematic ocean temperature field whose seasonal seesaw, tropical
  *             Pacific pulse, and drifting bands are weighted by the latent state of
@@ -9,6 +9,9 @@
  * multiscale: the two-scale Lorenz-96 system of Bao et al. (K = 8, J = 32,
  *             F = 10, b = c = 10, h = 1) drawn in space and time. The field
  *             periodically separates into its slow and fast layers and merges back.
+ * replica:    replica exchange Langevin dynamics (Deng et al., ICML 2020) on a 2-D
+ *             energy landscape with many wells. A cold particle (white) and a hot one
+ *             (orange) swap positions with the noise-corrected swap rate.
  *
  * Honors prefers-reduced-motion and the site's "Pause motion" toggle, and
  * only animates while visible.
@@ -52,6 +55,26 @@
         return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
     }
     function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+    // Marching squares for one contour level of a GW x GH grid.
+    function contours(ctx, val, GW, GH, sx, sy, level) {
+        ctx.beginPath();
+        for (var j = 0; j < GH - 1; j++) for (var i = 0; i < GW - 1; i++) {
+            var a = val[j * GW + i] - level, b = val[j * GW + i + 1] - level,
+                c = val[(j + 1) * GW + i + 1] - level, d = val[(j + 1) * GW + i] - level;
+            var code = (a > 0 ? 8 : 0) | (b > 0 ? 4 : 0) | (c > 0 ? 2 : 0) | (d > 0 ? 1 : 0);
+            if (code === 0 || code === 15) continue;
+            var pts = [];
+            if ((a > 0) !== (b > 0)) pts.push([i + a / (a - b), j]);
+            if ((b > 0) !== (c > 0)) pts.push([i + 1, j + b / (b - c)]);
+            if ((d > 0) !== (c > 0)) pts.push([i + d / (d - c), j + 1]);
+            if ((a > 0) !== (d > 0)) pts.push([i, j + a / (a - d)]);
+            for (var k = 0; k + 1 < pts.length; k += 2) {
+                ctx.moveTo((pts[k][0] + 0.5) * sx, (pts[k][1] + 0.5) * sy);
+                ctx.lineTo((pts[k + 1][0] + 0.5) * sx, (pts[k + 1][1] + 0.5) * sy);
+            }
+        }
+        ctx.stroke();
+    }
     function smooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
 
     /* ───────────── SINDy-SHRED: a temperature field driven by the learned latent ODE ───────────── */
@@ -93,26 +116,6 @@
             var q = [z[0] - center[0], z[1] - center[1], z[2] - center[2]];
             return E.map(function (e) { return (q[0] * e[0] + q[1] * e[1] + q[2] * e[2]) / scale; });
         }
-        // Marching squares for a few isotherms.
-        function contours(ctx, sx, sy, level) {
-            ctx.beginPath();
-            for (var j = 0; j < GH - 1; j++) for (var i = 0; i < GW - 1; i++) {
-                var a = val[j * GW + i] - level, b = val[j * GW + i + 1] - level,
-                    c = val[(j + 1) * GW + i + 1] - level, d = val[(j + 1) * GW + i] - level;
-                var code = (a > 0 ? 8 : 0) | (b > 0 ? 4 : 0) | (c > 0 ? 2 : 0) | (d > 0 ? 1 : 0);
-                if (code === 0 || code === 15) continue;
-                var pts = [];
-                if ((a > 0) !== (b > 0)) pts.push([i + a / (a - b), j]);
-                if ((b > 0) !== (c > 0)) pts.push([i + 1, j + b / (b - c)]);
-                if ((d > 0) !== (c > 0)) pts.push([i + d / (d - c), j + 1]);
-                if ((a > 0) !== (d > 0)) pts.push([i, j + a / (a - d)]);
-                for (var k = 0; k + 1 < pts.length; k += 2) {
-                    ctx.moveTo((pts[k][0] + 0.5) * sx, (pts[k][1] + 0.5) * sy);
-                    ctx.lineTo((pts[k + 1][0] + 0.5) * sx, (pts[k + 1][1] + 0.5) * sy);
-                }
-            }
-            ctx.stroke();
-        }
         function draw() {
             var g = fit(canvas), ctx = g.ctx, w = g.w, h = g.h;
             var c = coords(), ph = Math.atan2(c[1], c[0]), cp = Math.cos(ph), sp = Math.sin(ph);
@@ -129,7 +132,7 @@
             ctx.lineWidth = 0.8;
             for (var L = 0; L < 9; L++) {
                 ctx.strokeStyle = 'rgba(255,255,255,' + (L % 2 ? 0.28 : 0.5) + ')';
-                contours(ctx, sx, sy, -0.2 + L * 0.13);
+                contours(ctx, val, GW, GH, sx, sy, -0.2 + L * 0.13);
             }
             // Three sensors, each sending out a ring as it samples the field.
             SENS.forEach(function (s, k) {
@@ -248,7 +251,118 @@
         return { step: step, draw: draw };
     }
 
-    var ARTS = { sindy: sindyArt, multiscale: multiscaleArt };
+    /* ───────────── Replica exchange: a cold and a hot particle on one energy landscape ───────────── */
+    var WELL_STOPS = ['#122f5c', '#1b5fb0', '#5f9edb', '#b4d1ee', '#eef0f1', '#f5e4d8', '#f0cdb6'].map(hex);
+
+    function replicaArt(canvas) {
+        var asp = canvas.clientWidth / canvas.clientHeight, GH = 64, GW = Math.round(GH * asp);
+        var seed = 11;
+        function rand() { // mulberry32, so the picture starts the same way on every visit
+            seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+            var q = Math.imul(seed ^ seed >>> 15, 1 | seed);
+            q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q;
+            return ((q ^ q >>> 14) >>> 0) / 4294967296;
+        }
+        function gauss() { return Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand()); }
+
+        // Wells in units of the canvas height: a zigzag with jitter in place, width and depth.
+        var wells = [], nw = Math.max(3, Math.round(asp / 0.4)), i, j;
+        for (i = 0; i < nw; i++) {
+            wells.push({ x: (i + 0.5) / nw * asp + 0.05 * (rand() - 0.5), y: (i % 2 ? 0.7 : 0.3) + 0.1 * (rand() - 0.5),
+                s: 0.1 + 0.035 * rand(), w: 0.45 + 0.55 * rand() });
+        }
+        var FLOOR = 0.0025, T1 = 1, T2 = 7, D = 1 / T1 - 1 / T2, SIGMA = 1, DT = 2.6e-5;
+        // U = -log(floor + sum of Gaussians) + soft walls; out = [U, dU/dx, dU/dy]
+        var out = [0, 0, 0];
+        function energy(x, y) {
+            var p = FLOOR, gx = 0, gy = 0;
+            for (var k = 0; k < wells.length; k++) {
+                var q = wells[k], dx = x - q.x, dy = y - q.y, v = 1 / (q.s * q.s), e = q.w * Math.exp(-0.5 * v * (dx * dx + dy * dy));
+                p += e; gx += e * v * dx; gy += e * v * dy;
+            }
+            out[0] = -Math.log(p); out[1] = gx / p; out[2] = gy / p;
+            var m = 0.09, wx = x < m ? x - m : x > asp - m ? x - asp + m : 0, wy = y < m ? y - m : y > 1 - m ? y - 1 + m : 0;
+            out[0] += 400 * (wx * wx + wy * wy); out[1] += 800 * wx; out[2] += 800 * wy;
+            return out;
+        }
+
+        var grid = document.createElement('canvas'); grid.width = GW; grid.height = GH;
+        var gctx = grid.getContext('2d'), img = gctx.createImageData(GW, GH);
+        var base = new Float32Array(GW * GH), val = new Float32Array(GW * GH);
+        for (j = 0; j < GH; j++) for (i = 0; i < GW; i++) base[j * GW + i] = energy((i + 0.5) / GW * asp, (j + 0.5) / GH)[0];
+
+        var cold = { x: wells[1].x, y: wells[1].y, trail: [] }, hot = { x: wells[nw - 1].x, y: wells[nw - 1].y, trail: [] };
+        var visits = [], swap = null, t = 0;
+        function move(p, T) {
+            var g = energy(p.x, p.y), n = Math.sqrt(2 * DT * T);
+            p.x += -DT * g[1] + n * gauss(); p.y += -DT * g[2] + n * gauss();
+        }
+        function step() {
+            for (var k = 0; k < 4; k++) { move(cold, T1); move(hot, T2); }
+            t += 1;
+            if (t % 30 === 0) { // one swap attempt every half second, with noisy energies and the correction
+                var u1 = energy(cold.x, cold.y)[0] + SIGMA * gauss(), u2 = energy(hot.x, hot.y)[0] + SIGMA * gauss();
+                if (Math.log(1 - rand()) < D * (u1 - u2 - D * SIGMA * SIGMA)) {
+                    var x = cold.x, y = cold.y;
+                    swap = { t: t, a: [x, y], b: [hot.x, hot.y] };
+                    cold.x = hot.x; cold.y = hot.y; hot.x = x; hot.y = y;
+                    cold.trail.push(null); hot.trail.push(null);
+                }
+            }
+            cold.trail.push([cold.x, cold.y]); hot.trail.push([hot.x, hot.y]);
+            if (cold.trail.length > 90) cold.trail.shift();
+            if (hot.trail.length > 150) hot.trail.shift();
+            if (t % 4 === 0) { visits.push([cold.x, cold.y]); if (visits.length > 900) visits.shift(); }
+        }
+        function draw() {
+            var g = fit(canvas), ctx = g.ctx, w = g.w, h = g.h, sx = w / asp, sy = h, k;
+            // The landscape sways slightly: each mini-batch sees slightly different energies.
+            var a = t / 95, b = t / 140;
+            for (j = 0; j < GH; j++) for (i = 0; i < GW; i++) {
+                var p = j * GW + i, X = i / GH, Y = j / GH;
+                var v = val[p] = base[p] + 0.16 * Math.sin(7 * X + 4 * Y + a) + 0.13 * Math.sin(-5 * X + 9 * Y + b);
+                var col = lerpColor(WELL_STOPS, v / 6.4);
+                img.data[4 * p] = col[0]; img.data[4 * p + 1] = col[1]; img.data[4 * p + 2] = col[2]; img.data[4 * p + 3] = 255;
+            }
+            gctx.putImageData(img, 0, 0);
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(grid, 0, 0, w, h);
+            ctx.lineWidth = 0.8;
+            for (var L = 0; L < 9; L++) {
+                ctx.strokeStyle = 'rgba(255,255,255,' + (L % 2 ? 0.35 : 0.6) + ')';
+                contours(ctx, val, GW, GH, w / GW, h / GH, 0.5 + L * 0.65);
+            }
+            // Where the cold particle has been: its samples.
+            visits.forEach(function (q, n) {
+                ctx.fillStyle = 'rgba(255,255,255,' + (0.12 + 0.5 * n / visits.length).toFixed(3) + ')';
+                ctx.beginPath(); ctx.arc(q[0] * sx, q[1] * sy, 1.1, 0, 7); ctx.fill();
+            });
+            [[hot, '201,92,40', 1.6], [cold, '255,255,255', 1.6]].forEach(function (c) {
+                var tr = c[0].trail;
+                ctx.lineWidth = c[2]; ctx.lineCap = 'round';
+                for (k = 1; k < tr.length; k++) {
+                    if (!tr[k] || !tr[k - 1]) continue;
+                    ctx.strokeStyle = 'rgba(' + c[1] + ',' + (0.85 * k / tr.length).toFixed(3) + ')';
+                    ctx.beginPath(); ctx.moveTo(tr[k - 1][0] * sx, tr[k - 1][1] * sy); ctx.lineTo(tr[k][0] * sx, tr[k][1] * sy); ctx.stroke();
+                }
+            });
+            if (swap && t - swap.t < 60) { // an arc joins the two places that were exchanged
+                var f = 1 - (t - swap.t) / 60, x0 = swap.a[0] * sx, y0 = swap.a[1] * sy, x1 = swap.b[0] * sx, y1 = swap.b[1] * sy;
+                ctx.strokeStyle = 'rgba(17,17,17,' + (0.8 * f).toFixed(3) + ')'; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(x0, y0);
+                ctx.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 - 0.35 * h, x1, y1); ctx.stroke();
+                [[x0, y0], [x1, y1]].forEach(function (q) { ctx.beginPath(); ctx.arc(q[0], q[1], 6 + 20 * (1 - f), 0, 7); ctx.stroke(); });
+            }
+            [[hot, ORANGE], [cold, '#fff']].forEach(function (c) {
+                ctx.fillStyle = c[1]; ctx.strokeStyle = '#111'; ctx.lineWidth = 1.3;
+                ctx.beginPath(); ctx.arc(c[0].x * sx, c[0].y * sy, 5, 0, 7); ctx.fill(); ctx.stroke();
+            });
+        }
+        for (i = 0; i < 900; i++) step(); // so the still picture already shows a few wells visited
+        return { step: step, draw: draw, state: function () { return { cold: cold, hot: hot, swap: swap, t: t, wells: wells }; } };
+    }
+
+    var ARTS = { sindy: sindyArt, multiscale: multiscaleArt, replica: replicaArt };
 
     function start(canvas) {
         var make = ARTS[canvas.getAttribute('data-art')];

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Replica exchange lets a cold sampler escape local traps by swapping with a hot one, but mini-batch noise biases the swaps. An adaptive correction, an interactive demo, and what it buys on CIFAR and SVHN." />
+    <link rel="stylesheet" href="../../jemdoc.css" type="text/css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css" type="text/css" />
+    <link rel="stylesheet" href="../blog.css" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <script defer src="../blog.js"></script>
+    <script defer src="../demos/plot.js"></script>
+    <script defer src="../demos/art.js"></script>
+    <script defer src="../demos/replica-demo.js"></script>
+    <title>Escaping local traps with noisy energies</title>
+</head>
+<body class="blog-post">
+<table summary="Table for page layout." id="tlayout">
+<tr valign="top">
+<td id="layout-menu">
+    <div class="menu-item"><a href="../../index.html">Home</a></div>
+    <div class="menu-item"><a href="../../publication.html">Publications</a></div>
+    <div class="menu-item"><a href="../../research.html">Research</a></div>
+    <div class="menu-item"><a href="../../blog.html" class="current">Blog</a></div>
+</td>
+<td id="layout-content">
+<article class="post">
+
+    <a class="post-back" href="../../blog.html">&larr; All posts</a>
+
+    <header class="post-header">
+        <h1>Escaping local traps with noisy energies</h1>
+        <p class="post-sub">How replica exchange can work with mini-batches, and why the fully corrected version is not always the one to use.</p>
+        <p class="post-meta">Mars Gao<span class="sep">&middot;</span>December 24, 2026<span class="sep">&middot;</span><span data-reading-time></span></p>
+        <p class="post-links">Based on Deng, Feng, Gao, Liang, and Lin, ICML 2020:
+            <a href="https://proceedings.mlr.press/v119/deng20b.html">paper</a><span class="sep">&middot;</span><a href="https://arxiv.org/abs/2008.05367">arXiv</a><span class="sep">&middot;</span><a href="https://github.com/gaoliyao/Replica_Exchange_Stochastic_Gradient_MCMC">code</a></p>
+    </header>
+
+    <p class="lead">A sampler on a landscape with many valleys faces a choice of temperature. A cold one describes a
+    valley well but rarely leaves it, and a hot one travels everywhere but describes nothing sharply. Replica exchange
+    runs both and lets them trade places. The trade depends on comparing two energies, and in deep learning we only see
+    energies through mini-batches. We show that this noise biases the swaps, estimate a correction while sampling, and
+    find that applying only part of the correction can work better than applying all of it.</p>
+
+    <figure class="post-cover">
+        <canvas class="post-art" data-art="replica" role="img" aria-label="Animated cover: a landscape of blue energy wells with white contours. A white particle stays inside one well at a time, an orange particle roams, and they periodically swap places."></canvas>
+        <figcaption>Replica exchange on an energy landscape, simulated live in your browser. The cold particle (white)
+        stays in one well and the hot particle (orange) roams between wells (dark blue is low energy). When they swap,
+        marked by an arc, the cold particle usually continues in another well. White dots are the samples it leaves behind. The
+        swaps use noisy energies with the correction from Section 3; the slow sway of the contours is only a visual
+        reminder of that noise.</figcaption>
+    </figure>
+
+    <nav class="toc" aria-label="Contents">
+        <p class="toc-title">Contents</p>
+        <ol></ol>
+    </nav>
+
+    <h2 id="temperature">Hot or cold?</h2>
+
+    <p>Sampling from a posterior is one way to get uncertainty from a neural network, and stochastic gradient Langevin
+    dynamics (SGLD; <a class="cite-ref" href="#ref-welling2011">Welling and Teh, 2011</a>) makes it affordable. It is
+    gradient descent on an energy $U$, the negative log-posterior, with injected Gaussian noise. For exact gradients
+    and small steps it follows the Langevin diffusion</p>
+
+    $$d\beta_t = -\nabla U(\beta_t)\,dt + \sqrt{2\tau}\,dW_t,$$
+
+    <p>whose samples settle into the distribution $\pi_\tau(\beta) \propto e^{-U(\beta)/\tau}$. The temperature $\tau$
+    sets the character of the sampler. When $\tau$ is low, the samples concentrate in deep valleys, but crossing a
+    barrier between two valleys takes very long. When $\tau$ is high, barriers are easy to cross, but the distribution
+    is flattened and no longer concentrates where the energy is low.</p>
+
+    <p>Replica exchange, also known as parallel tempering
+    (<a class="cite-ref" href="#ref-swendsen1986">Swendsen and Wang, 1986</a>;
+    <a class="cite-ref" href="#ref-earl2005">Earl and Deem, 2005</a>), avoids the choice. It runs a cold chain
+    $\beta^{(1)}$ at $\tau_1$ and a hot chain $\beta^{(2)}$ at $\tau_2 > \tau_1$, and swaps their positions at a rate
+    proportional to</p>
+
+    $$S = e^{\tau_\delta\left(U(\beta^{(1)}) - U(\beta^{(2)})\right)}, \qquad \tau_\delta = \frac{1}{\tau_1} - \frac{1}{\tau_2}.$$
+
+    <p>If the hot chain finds a lower energy than the cold chain has, a swap is likely. This particular rate leaves the
+    target distribution of both chains unchanged, so the cold chain gains the reach of the hot one without losing
+    accuracy. For the continuous-time process, swapping provably speeds up convergence
+    (<a class="cite-ref" href="#ref-dupuis2012">Dupuis et al., 2012</a>;
+    <a class="cite-ref" href="#ref-chen2019">Chen et al., 2019</a>).</p>
+
+    <h2 id="bias">What goes wrong with mini-batches?</h2>
+
+    <p>The swap rate needs $U$ on the full dataset, which is too expensive to evaluate at every step. The obvious fix
+    is to plug in the mini-batch estimate $\tilde U$, exactly as SGLD does with gradients. For gradients this is
+    benign, because the estimate is unbiased and the update is linear in it. The swap rate is not linear. An unbiased
+    energy goes through an exponential, and the average of an exponential is larger than the exponential of the
+    average.</p>
+
+    <p>We can compute how much larger. Suppose each energy estimate carries independent Gaussian noise with variance
+    $\sigma^2$. Their difference then has variance $2\sigma^2$, and the naive rate $\tilde S$ satisfies</p>
+
+    $$\mathbb E[\tilde S] = S\, e^{\tau_\delta^2 \sigma^2}.$$
+
+    <p>With $\tau_1 = 1$, $\tau_2 = 10$, and $\sigma = 2$, the naive rate is about 26 times too large on average. The
+    chains swap when they should not, hot samples leak into the cold chain, and more computation does not help, since
+    the sampler converges to the wrong distribution.</p>
+
+    <h2 id="correction">Estimating the correction while sampling</h2>
+
+    <p>The formula for the bias also gives the fix: subtract the excess in the exponent. This is the idea behind the
+    penalty method for noisy energies (<a class="cite-ref" href="#ref-ceperley1999">Ceperley and Dewing, 1999</a>). In
+    practice $\sigma^2$ is unknown, and during the training of a network it also changes over time. We therefore
+    estimate it on the fly. Every so often we evaluate a few mini-batch energies, compute their variance
+    $\tilde\sigma^2_{m+1}$, and update a running estimate by stochastic approximation
+    (<a class="cite-ref" href="#ref-robbins1951">Robbins and Monro, 1951</a>):</p>
+
+    $$\hat\sigma^2_{m+1} = (1-\gamma_m)\,\hat\sigma^2_m + \gamma_m\,\tilde\sigma^2_{m+1}.$$
+
+    <p>The weight $\gamma_m = 1/m$ averages all past estimates, which suits a constant variance. A constant $\gamma$
+    gives exponential smoothing, which tracks a variance that drifts. The corrected swap rate, shown in Figure 1,
+    is</p>
+
+    $$\hat S = \exp\!\Big(\tau_\delta\Big(\tilde U(\beta^{(1)}) - \tilde U(\beta^{(2)}) - \frac{\tau_\delta\,\hat\sigma^2}{F}\Big)\Big).$$
+
+    <figure class="diagram">
+        <svg viewBox="0 0 760 206" role="img" aria-labelledby="fig1-title">
+            <title id="fig1-title">A cold and a hot chain each produce a noisy mini-batch energy. The energy gap minus a correction sets the swap rate, and an accepted swap exchanges the positions of the chains.</title>
+            <defs>
+                <marker id="ah" viewBox="0 0 13 9" refX="13" refY="4.5" markerWidth="13" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+                    <path d="M0,0 L13,4.5 L0,9 z" fill="#000"/>
+                </marker>
+            </defs>
+            <g style="font-family:Arial,Helvetica,sans-serif;font-size:17px" fill="#000">
+                <rect x="2" y="12" width="168" height="54" rx="7" fill="#1b76d2" stroke="#222" stroke-width="1.6"/>
+                <text x="86" y="35" text-anchor="middle" fill="#fff">cold chain, τ₁</text>
+                <text x="86" y="56" text-anchor="middle" fill="#fff">refines one valley</text>
+                <rect x="2" y="92" width="168" height="54" rx="7" fill="#dc8969" stroke="#222" stroke-width="1.6"/>
+                <text x="86" y="115" text-anchor="middle" fill="#fff">hot chain, τ₂</text>
+                <text x="86" y="136" text-anchor="middle" fill="#fff">finds new valleys</text>
+                <line x1="170" y1="39" x2="211" y2="39" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <line x1="170" y1="119" x2="211" y2="119" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <rect x="212" y="12" width="180" height="134" rx="7" fill="#483e8c" stroke="#222" stroke-width="1.6"/>
+                <text x="302" y="60" text-anchor="middle" fill="#fff">mini-batch energies</text>
+                <text x="302" y="84" text-anchor="middle" fill="#fff">Ũ₁ and Ũ₂,</text>
+                <text x="302" y="108" text-anchor="middle" fill="#fff">noise variance σ²</text>
+                <line x1="392" y1="79" x2="433" y2="79" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <rect x="434" y="12" width="324" height="134" rx="7" fill="#fff" stroke="#222" stroke-width="1.6"/>
+                <text x="596" y="42" text-anchor="middle">naive: swap on the noisy gap</text>
+                <text x="596" y="66" text-anchor="middle">Ũ₁ − Ũ₂</text>
+                <rect x="435" y="80" width="322" height="65" rx="6" fill="#dce8f7"/>
+                <text x="596" y="106" text-anchor="middle">ours: subtract the correction first</text>
+                <text x="596" y="130" text-anchor="middle">Ũ₁ − Ũ₂ − τ<tspan font-size="12" dy="4">δ</tspan><tspan dy="-4"> σ² / F</tspan></text>
+                <polyline points="596,146 596,184 86,184 86,147" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <text x="341" y="177" text-anchor="middle">if accepted, the chains exchange positions</text>
+            </g>
+        </svg>
+        <figcaption><span class="fig-num">Figure 1.</span> Replica exchange with noisy energies. Each chain takes
+        ordinary stochastic gradient steps with its own temperature. Swaps compare two mini-batch energies. The naive
+        rule treats the noisy gap as the true one and swaps too often. Ours subtracts a correction, built from a running
+        estimate of the noise variance, before deciding.</figcaption>
+    </figure>
+
+    <p><span class="ptitle">The correction factor.</span> With $F = 1$, the average swap rate is right under Gaussian
+    noise. The price is that the correction grows with the noise variance, so with very noisy energies the chains almost
+    never swap, and an unbiased method that never swaps is just a single cold chain. We therefore allow $F > 1$, which
+    shrinks the correction. Some bias comes back, but so do the swaps. $F = \infty$ recovers the naive rule.</p>
+
+    <h2 id="demo">Trading accuracy for speed, interactively</h2>
+
+    <p>Figure 2 follows the first simulation of the paper in your browser. The target has two well-separated modes that
+    hold 40% and 60% of the mass, the temperatures are 1 and 10, and each method runs for 100,000 iterations. The
+    sliders set the noise in the energies and the correction factor.</p>
+
+    <div class="demo-wrap">
+        <div id="replica-demo" class="demo"></div>
+        <figcaption><span class="fig-num">Figure 2.</span> Replica exchange with noisy energies on a mixture of two
+        Gaussians, computed in your browser. All methods use exact gradients, so differences come only from the swaps.
+        (a) Samples of the cold chain against the target (gray). (b) The running share of samples in the left mode, which
+        should reach 0.4. (c) The error, measured as total variation distance to the target, for each correction factor;
+        numbers on top are swap rates, and the orange point is the current setting.</figcaption>
+    </div>
+
+    <p>Three settings are worth trying. At $\sigma = 0$, every correction factor gives the same accurate answer, since
+    there is nothing to correct. At $\sigma = 2$, the naive swaps put too much mass in the left mode and widen both
+    peaks, while $F = 1$ matches the target. At $\sigma = 6$, the full correction allows fewer than 0.1% of swaps, and
+    runs with $F = 1$ range from accurate to badly wrong depending on luck. Here $F = 1.5$ has the lowest average
+    error: it is slightly biased but reliable.</p>
+
+    <p>The theory in the paper has the same shape. For step size $\eta$, the distribution $\mu_k$ after $k$ steps
+    satisfies a bound in 2-Wasserstein distance of the form</p>
+
+    $$W_2(\mu_k, \pi) \le D_0\, e^{-k\eta(1+\delta_S)/c_{\mathrm{LS}}} + \tilde{\mathcal O}\Big(\eta^{\frac12} + \max_i \big(\mathbb E\|\phi_i\|^2\big)^{\frac12} + \max_i \big(\mathbb E|\psi_i|^2\big)^{\frac14}\Big).$$
+
+    <p>The first term is speed: more swapping increases the acceleration $\delta_S \ge 0$ and makes the exponential
+    decay faster. The second is accuracy: it contains the step size, the gradient noise $\phi$, and the error $\psi$ in
+    the swap rate. A larger $F$ improves the first term and worsens the second. When the number of iterations is
+    limited, the best balance need not be at $F = 1$. Larger batches reduce both kinds of noise.</p>
+
+    <h2 id="networks">How large is the correction in a deep network?</h2>
+
+    <p>In a deep network the correction is enormous. Figure 3 shows it for a residual network (ResNet;
+    <a class="cite-ref" href="#ref-he2016">He et al., 2016</a>) trained on CIFAR10 and CIFAR100 with batches of 256 images. It
+    is thousands of times larger than the energy itself, and it falls by several times during training. The adaptive
+    estimate follows this drift, which a fixed correction could not. With the full correction, however, no swap is accepted in practice.</p>
+
+    <figure class="wide">
+        <img src="../../imgs/blog/replica-exchange/fig3_corrections.png" width="1600" height="427"
+             alt="Four panels. (a) and (b): on CIFAR10 and CIFAR100, the true correction is noisy and falls over 500 epochs, the adaptive correction follows it smoothly, and the energy is far smaller. (c) and (d): test accuracy rises and then falls as the correction factor decreases, while the number of swaps falls from over 10,000 to zero." />
+        <figcaption><span class="fig-num">Figure 3.</span> The correction in deep networks (Figure 3 of the paper).
+        (a, b) The true correction (blue), our adaptive estimate (purple), and the energy (red) during training; note the
+        different axes. (c, d) Test accuracy (red) and number of swaps (bars) as the initial correction factor decreases
+        from left to right. Accuracy peaks in between, at about ten swaps on CIFAR10, and is lowest with no swaps at
+        all.</figcaption>
+    </figure>
+
+    <p>The remedy is a very large correction factor. The best initial value is about $3\times10^5$ on both datasets, and it leads
+    to only a handful of swaps in 500 epochs. Panels (c) and (d) show the same trade-off as the demo: no swaps give the
+    lowest accuracy, thousands of naive swaps give up part of the gain, and the best result lies in between. We
+    should be clear about what this means. At such values of $F$, the method is a biased one that uses the correction to
+    control how often it swaps, and not an exact sampler.</p>
+
+    <h2 id="results">Does it help?</h2>
+
+    <p>For image classification, we add replica exchange to stochastic gradient Hamiltonian Monte Carlo (SGHMC;
+    <a class="cite-ref" href="#ref-chen2014">Chen et al., 2014</a>), the momentum version of SGLD, and call the result
+    reSGHMC. Table 1 compares it with SGHMC and with stochastic gradient descent with momentum on ResNets and on wide
+    residual networks (WRN; <a class="cite-ref" href="#ref-zagoruyko2016">Zagoruyko and Komodakis, 2016</a>). The
+    average accuracy is highest for reSGHMC in every row. On CIFAR100 the gain over SGHMC is 0.6 to 1.7 points. On
+    CIFAR10, where accuracies are already high, it is 0.1 to 0.4 points, and for the largest network it is comparable to the reported uncertainty.</p>
+
+    <div class="table-wrap">
+    <table class="data">
+        <thead><tr><th>model</th><th>CIFAR10: SGD</th><th>SGHMC</th><th>reSGHMC</th><th>CIFAR100: SGD</th><th>SGHMC</th><th>reSGHMC</th></tr></thead>
+        <tbody>
+            <tr><td>ResNet-20</td><td>94.21 ± 0.16</td><td>94.22 ± 0.12</td><td><b>94.62</b> ± 0.18</td><td>72.45 ± 0.20</td><td>72.49 ± 0.18</td><td><b>74.14</b> ± 0.22</td></tr>
+            <tr><td>ResNet-32</td><td>95.15 ± 0.08</td><td>95.18 ± 0.06</td><td><b>95.35</b> ± 0.08</td><td>75.01 ± 0.22</td><td>75.14 ± 0.28</td><td><b>76.55</b> ± 0.30</td></tr>
+            <tr><td>ResNet-56</td><td>96.01 ± 0.08</td><td>95.95 ± 0.10</td><td><b>96.12</b> ± 0.06</td><td>78.96 ± 0.32</td><td>79.04 ± 0.30</td><td><b>80.14</b> ± 0.34</td></tr>
+            <tr><td>WRN-16-8</td><td>96.71 ± 0.06</td><td>96.73 ± 0.08</td><td><b>96.87</b> ± 0.06</td><td>81.70 ± 0.26</td><td>82.07 ± 0.22</td><td><b>82.95</b> ± 0.30</td></tr>
+            <tr><td>WRN-28-10</td><td>97.33 ± 0.08</td><td>97.32 ± 0.06</td><td><b>97.42</b> ± 0.06</td><td>83.79 ± 0.18</td><td>83.76 ± 0.14</td><td><b>84.38</b> ± 0.18</td></tr>
+        </tbody>
+    </table>
+    </div>
+    <p class="table-caption"><span class="fig-num">Table 1.</span> Test accuracy (%) with batches of 256, mean and two
+    standard deviations over five runs (Table 1 of the paper). SGD uses momentum. The best mean per dataset and row is
+    bold.</p>
+
+    <p>The gains are larger where many modes matter more. In semi-supervised learning with Bayesian generative
+    adversarial networks (<a class="cite-ref" href="#ref-saatci2017">Saatci and Wilson, 2017</a>), a sampler that sits
+    in one mode wastes much of what the model can represent. Figure 4 compares the two samplers with 2,000 to 5,000
+    labeled images. The average improvement is roughly 3 points on CIFAR10, 5 on CIFAR100, and 2 on the street view
+    house numbers dataset (SVHN).</p>
+
+    <figure class="wide">
+        <img src="../../imgs/blog/replica-exchange/fig4_semi_supervised.png" width="1600" height="448"
+             alt="Three line plots of accuracy against the number of labeled samples for CIFAR10, CIFAR100 and SVHN. reSGHMC is above SGHMC at every point, with non-overlapping shaded bands." />
+        <figcaption><span class="fig-num">Figure 4.</span> Semi-supervised learning with 2,000 to 5,000 labels (Figure 4
+        of the paper). Bands show two standard deviations over five runs. reSGHMC (red) is above SGHMC (blue) on all
+        three datasets and at every number of labels.</figcaption>
+    </figure>
+
+    <h2 id="limitations">Limitations</h2>
+
+    <p>The correction assumes that energy noise is Gaussian. This is reasonable for large batches and can fail for
+    small ones, where the noise may have heavy tails. In deep networks the required correction is so large that we have
+    to give up most of it, so the accuracy guarantee of the $F = 1$ case does not carry over, and $F$ becomes one more
+    parameter to tune. Two chains also cost about twice the gradient evaluations of one. The variance estimate itself
+    adds less than 5%, but the paper does not compare the methods at equal total computation. Finally, the experiments
+    use two chains and small image benchmarks, so they say little about much larger models.</p>
+
+    <h2 id="discussion">Conclusion and discussion</h2>
+
+    <p>The broader lesson concerns noise passed through a nonlinear decision. Stochastic gradients work so well that it
+    is tempting to replace any full-data quantity by its mini-batch estimate. That is safe when the quantity enters
+    linearly, and it is not when it enters through an exponential or an accept-reject step. In those cases the size of
+    the noise becomes part of the answer and has to be estimated along with everything else.</p>
+
+    <p>The second lesson is that exactness is not free. With a finite budget, an unbiased sampler that rarely moves can
+    be worse than a slightly biased one that explores, and a single parameter that moves between the two is useful. The
+    better way out is to reduce the noise itself, for example with variance reduction, because this lowers the bias and
+    raises the swap rate at the same time. Heavy-tailed corrections and more than two chains are the other directions
+    the paper leaves open.</p>
+
+    <section class="cite">
+        <h2 id="cite" class="no-toc">Citation</h2>
+        <div class="cite-box">
+            <button type="button" class="cite-copy">Copy</button>
+<pre class="no-math">@inproceedings{deng2020nonconvex,
+  title     = {Non-convex Learning via Replica Exchange Stochastic Gradient MCMC},
+  author    = {Deng, Wei and Feng, Qi and Gao, Liyao and Liang, Faming and Lin, Guang},
+  booktitle = {ICML},
+  year      = {2020}
+}</pre>
+        </div>
+    </section>
+
+    <section class="references" aria-label="References">
+        <h2 id="references" class="no-toc">References</h2>
+        <ol>
+            <li id="ref-ceperley1999">D. Ceperley and M. Dewing. The penalty method for random walks with uncertain energies. <i>The Journal of Chemical Physics</i>, 1999.</li>
+            <li id="ref-chen2014">T. Chen, E. B. Fox, and C. Guestrin. Stochastic gradient Hamiltonian Monte Carlo. <i>ICML</i>, 2014.</li>
+            <li id="ref-chen2019">Y. Chen, J. Chen, J. Dong, J. Peng, and Z. Wang. Accelerating nonconvex learning via replica exchange Langevin diffusion. <i>ICLR</i>, 2019.</li>
+            <li id="ref-dupuis2012">P. Dupuis, Y. Liu, N. Plattner, and J. D. Doll. On the infinite swapping limit for parallel tempering. <i>Multiscale Modeling &amp; Simulation</i>, 2012.</li>
+            <li id="ref-earl2005">D. J. Earl and M. W. Deem. Parallel tempering: theory, applications, and new perspectives. <i>Physical Chemistry Chemical Physics</i>, 2005.</li>
+            <li id="ref-he2016">K. He, X. Zhang, S. Ren, and J. Sun. Deep residual learning for image recognition. <i>CVPR</i>, 2016.</li>
+            <li id="ref-robbins1951">H. Robbins and S. Monro. A stochastic approximation method. <i>The Annals of Mathematical Statistics</i>, 1951.</li>
+            <li id="ref-saatci2017">Y. Saatci and A. G. Wilson. Bayesian GAN. <i>NeurIPS</i>, 2017.</li>
+            <li id="ref-swendsen1986">R. H. Swendsen and J.-S. Wang. Replica Monte Carlo simulation of spin-glasses. <i>Physical Review Letters</i>, 1986.</li>
+            <li id="ref-welling2011">M. Welling and Y. W. Teh. Bayesian learning via stochastic gradient Langevin dynamics. <i>ICML</i>, 2011.</li>
+            <li id="ref-zagoruyko2016">S. Zagoruyko and N. Komodakis. Wide residual networks. <i>BMVC</i>, 2016.</li>
+        </ol>
+    </section>
+
+    <p class="more-posts">Next post: <a href="../sindy-shred/index.html">Scientific discovery from the latent space</a></p>
+
+</article>
+</td>
+</tr>
+</table>
+<script src="../../science-bg.js" defer></script>
+</body>
+</html>
