@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Rotations and rescalings in real images are never exact. A network that is equivariant to rotation, scale and translation together, why smooth filters keep it stable under deformation, and an interactive demo." />
+    <link rel="stylesheet" href="../../jemdoc.css" type="text/css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css" type="text/css" />
+    <link rel="stylesheet" href="../blog.css" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <script defer src="../blog.js"></script>
+    <script defer src="../demos/plot.js"></script>
+    <script defer src="../demos/art.js"></script>
+    <script defer src="../demos/rst-demo.js"></script>
+    <title>Equivariance when the symmetry is only approximate</title>
+</head>
+<body class="blog-post">
+<table summary="Table for page layout." id="tlayout">
+<tr valign="top">
+<td id="layout-menu">
+    <div class="menu-item"><a href="../../index.html">Home</a></div>
+    <div class="menu-item"><a href="../../publication.html">Publications</a></div>
+    <div class="menu-item"><a href="../../research.html">Research</a></div>
+    <div class="menu-item"><a href="../../blog.html" class="current">Blog</a></div>
+</td>
+<td id="layout-content">
+<article class="post">
+
+    <a class="post-back" href="../../blog.html">&larr; All posts</a>
+
+    <header class="post-header">
+        <h1>Equivariance when the symmetry is only approximate</h1>
+        <p class="post-sub">A network that handles rotation, scale, and translation together, and why it should use smooth filters.</p>
+        <p class="post-meta">Mars Gao<span class="sep">&middot;</span>December 24, 2026<span class="sep">&middot;</span><span data-reading-time></span></p>
+        <p class="post-links">Based on Gao, Lin, and Zhu, TMLR 2022:
+            <a href="https://openreview.net/forum?id=yVkpxs77cD">paper</a><span class="sep">&middot;</span><a href="https://arxiv.org/abs/2111.10978">arXiv</a><span class="sep">&middot;</span><a href="https://github.com/gaoliyao/Roto-scale-translation-Equivariant-CNN">code</a></p>
+    </header>
+
+    <p class="lead">A stop sign is still a stop sign when it is tilted or far away. We can build this knowledge into a
+    network instead of learning it from data, but the mathematics assumes an exact rotation and an exact rescaling, and
+    real images also bend a little. We construct a convolutional network that respects rotation, scale, and translation
+    jointly. We then prove that it changes only a little when the transformation is imperfect, provided that its filters
+    are smooth. The benefit is largest when the test images are rotated and rescaled and the training images are not.</p>
+
+    <figure class="post-cover">
+        <canvas class="post-art" data-art="rst" role="img" aria-label="Animated cover. Left: a blue and orange pattern with white contours rotates and grows without end. Right: the same pattern in coordinates of angle and size, where it only shifts upward and sideways."></canvas>
+        <figcaption>One motion seen in two coordinate systems, computed live in your browser. Left: a pattern rotates and
+        grows without end in the image plane. Right: the same pattern, drawn with angle across and the logarithm of the
+        distance from the center upward. There, rotation and growth together are only a shift, and the white points move
+        in straight lines. A small deformation, which changes slowly, bends both pictures.</figcaption>
+    </figure>
+
+    <nav class="toc" aria-label="Contents">
+        <p class="toc-title">Contents</p>
+        <ol></ol>
+    </nav>
+
+    <h2 id="cnn">What does a convolutional network already know?</h2>
+
+    <p>A convolution applies the same filter at every position. If the input moves to the left, the feature map moves to
+    the left with it, and nothing has to be learned twice. This property is called equivariance: transforming the input
+    and then computing features gives the same result as computing features and then transforming them. For a map $f$
+    and a transformation $D_g$, it reads $f(D_g x) = D_g f(x)$.</p>
+
+    <p>Rotation and scale do not come for free. An ordinary network that has seen only upright digits has no reason to
+    recognize a tilted one, and the usual remedy is to show it many tilted copies. Group-equivariant networks
+    (<a class="cite-ref" href="#ref-cohen2016">Cohen and Welling, 2016</a>) build the symmetry into the layers instead. By the time of our paper
+    there were good constructions for rotation (e.g., <a class="cite-ref" href="#ref-weiler2018">Weiler et al., 2018</a>;
+    <a class="cite-ref" href="#ref-cheng2019">Cheng et al., 2019</a>) and for scale (e.g., <a class="cite-ref" href="#ref-sosnovik2020">Sosnovik et al., 2020</a>;
+    <a class="cite-ref" href="#ref-zhu2019">Zhu et al., 2019</a>), but each of them handled one of the two. A sign by the road is tilted and far
+    away at the same time.</p>
+
+    <h2 id="lifting">One filter at every angle and size</h2>
+
+    <p>The construction follows the logic of convolution. To handle translation, we apply one filter at all positions. To
+    handle rotation and scale as well, we also apply it at all angles $\theta$ and all sizes $2^\alpha$. The first layer
+    of our network, RST-CNN (for roto-scale-translation), turns an image $x^{(0)}$ into features that depend on
+    position, angle, and size:</p>
+
+    $$x^{(1)}(u, \theta, \alpha) = \sigma\!\left(\int x^{(0)}(u + u')\; 2^{-2\alpha}\, W\big(2^{-\alpha} R_{-\theta}\, u'\big)\, du' + b\right).$$
+
+    <p>Here $W$ is the learned filter, $R_{-\theta}$ a rotation, $\sigma$ the nonlinearity, and $b$ a bias. We omit the
+    sum over channels. Later layers do the same on the larger space and combine responses across neighboring angles and
+    sizes. If we now rotate the image by $\eta$ and rescale it by $2^\beta$, the features rotate and rescale in position,
+    and their angle and size indices shift by $\eta$ and $\beta$. For classification, a maximum over position, angle, and
+    size removes the shift, and the output stays the same. Figure 1 summarizes the idea.</p>
+
+    <figure class="diagram">
+        <svg viewBox="0 0 760 196" role="img" aria-labelledby="fig1-title">
+            <title id="fig1-title">One learned filter is copied at several rotations and sizes. The image is convolved with all copies, which gives a stack of responses over rotation and size, and a maximum over the stack gives the class.</title>
+            <defs>
+                <marker id="ah" viewBox="0 0 13 9" refX="13" refY="4.5" markerWidth="13" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+                    <path d="M0,0 L13,4.5 L0,9 z" fill="#000"/>
+                </marker>
+            </defs>
+            <g style="font-family:Arial,Helvetica,sans-serif;font-size:17px" fill="#000">
+                <rect x="2" y="44" width="150" height="58" rx="7" fill="#1b76d2" stroke="#222" stroke-width="1.6"/>
+                <text x="77" y="69" text-anchor="middle" fill="#fff">one learned</text>
+                <text x="77" y="90" text-anchor="middle" fill="#fff">filter</text>
+                <line x1="152" y1="73" x2="193" y2="73" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <rect x="194" y="4" width="286" height="136" rx="7" fill="#fff" stroke="#222" stroke-width="1.6"/>
+                <circle cx="262.0" cy="40.0" r="20.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="271.0" cy="40.0" r="8.4" fill="#dc8969"/>
+                <circle cx="312.0" cy="40.0" r="20.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="312.0" cy="31.0" r="8.4" fill="#dc8969"/>
+                <circle cx="362.0" cy="40.0" r="20.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="353.0" cy="40.0" r="8.4" fill="#dc8969"/>
+                <circle cx="412.0" cy="40.0" r="20.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="412.0" cy="49.0" r="8.4" fill="#dc8969"/>
+                <circle cx="262.0" cy="82.0" r="14.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="268.3" cy="82.0" r="5.9" fill="#dc8969"/>
+                <circle cx="312.0" cy="82.0" r="14.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="312.0" cy="75.7" r="5.9" fill="#dc8969"/>
+                <circle cx="362.0" cy="82.0" r="14.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="355.7" cy="82.0" r="5.9" fill="#dc8969"/>
+                <circle cx="412.0" cy="82.0" r="14.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="412.0" cy="88.3" r="5.9" fill="#dc8969"/>
+                <circle cx="262.0" cy="112.0" r="9.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="266.1" cy="112.0" r="3.8" fill="#dc8969"/>
+                <circle cx="312.0" cy="112.0" r="9.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="312.0" cy="108.0" r="3.8" fill="#dc8969"/>
+                <circle cx="362.0" cy="112.0" r="9.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="357.9" cy="112.0" r="3.8" fill="#dc8969"/>
+                <circle cx="412.0" cy="112.0" r="9.0" fill="#dce8f7" stroke="#222" stroke-width="1.2"/><circle cx="412.0" cy="116.0" r="3.8" fill="#dc8969"/>
+                <text x="337" y="162" text-anchor="middle">its copies: rotation across, size down</text>
+                <text x="337" y="184" text-anchor="middle">(fixed copies, no new parameters)</text>
+                <line x1="480" y1="73" x2="521" y2="73" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <rect x="522" y="4" width="236" height="58" rx="7" fill="#483e8c" stroke="#222" stroke-width="1.6"/>
+                <text x="640" y="28" text-anchor="middle" fill="#fff">responses over position,</text>
+                <text x="640" y="49" text-anchor="middle" fill="#fff">rotation and size</text>
+                <line x1="640" y1="62" x2="640" y2="89" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>
+                <rect x="522" y="90" width="236" height="50" rx="7" fill="#dc8969" stroke="#222" stroke-width="1.6"/>
+                <text x="640" y="121" text-anchor="middle" fill="#fff">maximum: class label</text>
+                <text x="640" y="162" text-anchor="middle">transformed input: a shift above,</text>
+                <text x="640" y="184" text-anchor="middle">no change in the maximum</text>
+            </g>
+        </svg>
+        <figcaption><span class="fig-num">Figure 1.</span> The idea of RST-CNN. Each learned filter is used at several
+        rotations and sizes. A rotated or rescaled input produces the same responses at a different place in the stack,
+        so a maximum over the stack does not change. In our experiments a filter has 8 rotations and 4 sizes.</figcaption>
+    </figure>
+
+    <p>There is not much freedom in this design. We show that a feedforward network with features of this form is
+    equivariant to rotation, scale, and translation if and only if its layers are such joint convolutions.</p>
+
+    <h2 id="deformation">What if the transformation is not exact?</h2>
+
+    <p>The guarantee above covers exact transformations of continuous images. In practice the camera angle changes, objects
+    bend, and pixels are discrete. We model this as a small deformation followed by an exact transformation. The
+    deformation $D_\tau$ moves the content at each point $u$ by a small vector $\tau(u)$. The question is whether the
+    features of the deformed image still agree approximately with the shifted features of the original.</p>
+
+    <p>They do if the filters are smooth. A filter with fine oscillations gives a very different answer when the image
+    under it moves by a fraction of an oscillation, and a smooth one hardly notices. We therefore write each filter as a
+    combination of fixed basis functions and learn only the coefficients, as in earlier work on decomposed filters
+    (<a class="cite-ref" href="#ref-qiu2018">Qiu et al., 2018</a>). We use the Fourier&ndash;Bessel functions $\psi_k$, which are the vibration modes
+    of a round drum, and keep only the first $K$ of them, those with the lowest frequencies:</p>
+
+    $$W(u) = \sum_{k=1}^{K} a_k\, \psi_k(u).$$
+
+    <p>For a network with $L$ layers whose coefficients are bounded in a norm that penalizes high frequencies, and
+    for deformations with $|\nabla\tau|_\infty &lt; 1/5$, we prove</p>
+
+    $$\left\| x^{(L)}\big[D_{\eta,\beta,v} D_\tau x^{(0)}\big] - D_{\eta,\beta,v}\, x^{(L)}\big[x^{(0)}\big] \right\| \le 2^{\beta+1}\left(4L\,|\nabla\tau|_\infty + 2^{-j_L}|\tau|_\infty\right)\left\|x^{(0)}\right\|.$$
+
+    <p>The left side is the equivariance error after a rotation $\eta$, a rescaling $2^\beta$, and a shift $v$. The right
+    side is proportional to the size of the deformation and grows only linearly with depth. The term with $\tau$ itself
+    is divided by $2^{j_L}$, the size of the filters in the last layer, so moving the content without bending it matters
+    little when the last filters are large. The factor $2^\beta$ only reflects that a larger image has a larger norm.</p>
+
+    <h2 id="demo">Watching the features shift, interactively</h2>
+
+    <p>Figure 2 runs the first layer of the network in your browser on a hand-drawn digit, in the spirit of the figures in
+    the paper. The filters are random, since equivariance does not depend on training.</p>
+
+    <div class="demo-wrap">
+        <div id="rst-demo" class="demo"></div>
+        <figcaption><span class="fig-num">Figure 2.</span> Equivariance of the first layer, computed in your browser.
+        (a) A digit and its transformed version, each with the responses of one filter (10 modes) at 24 rotations and 9
+        sizes. Each cell shows the strongest response over all positions (darker is stronger). The orange box marks the peak for the input and
+        its predicted position for the transformed input. For small digits, the pixel grid disturbs the match a little. (b) The relative equivariance error against the deformation
+        strength $|\nabla\tau|_\infty$, averaged over 8 random filters, for the current rotation and size. (c) Two of these
+        filters with 5, 10, and 40 modes.</figcaption>
+    </div>
+
+    <p>Without deformation, the lower map is the upper map moved sideways by the rotation and up or down by the change in
+    size. Rotation wraps around, but size does not, so responses
+    enter and leave the map at the largest and smallest sizes.
+    The deformation slider then disturbs this picture gradually. In (b), the error grows in proportion to the deformation,
+    as in the theorem. Filters with 40 modes have the largest error at every strength, while 5 and 10 modes are close to
+    each other. The small error that remains at zero comes from the pixel grid, and it is also largest for the filters with fine
+    detail.</p>
+
+    <h2 id="depth">Does this hold in a deeper network?</h2>
+
+    <p>In a deep network, errors accumulate. The paper measures them in a network with five layers and random coefficients,
+    on digits that are rotated by 90 degrees and shrunk to 0.71 of their size. Figure 3 shows two effects. The first is the
+    one from the theorem: at every depth, 5 modes give a smaller error than 10. The second comes from the
+    range of sizes, which must be finite. A layer that mixes neighboring sizes needs values beyond the largest and
+    smallest size it stores. These are unknown, and the resulting error leaks inward with depth.</p>
+
+    <figure class="wide">
+        <img src="../../imgs/blog/rst-equivariance/fig3_equivariance_error.png" width="1600" height="587"
+             alt="Two line plots of equivariance error against depth from 1 to 5. With 5 modes, the error at depth 5 is about 13, 7 and 2.6 percent when a layer combines 3, 2 and 1 sizes. With 10 modes it is about 19.5, 13.6 and 5 percent." />
+        <figcaption><span class="fig-num">Figure 3.</span> Equivariance error by depth (Figure 3 of the paper), with filters
+        of $K = 5$ modes (left) and $K = 10$ modes (right). $L_\alpha$ is the number of neighboring sizes that a layer
+        combines. No deformation is added here, so the error comes from the pixel grid and from the finite range of
+        sizes.</figcaption>
+    </figure>
+
+    <p>With $L_\alpha = 1$, where layers do not mix sizes, the error at the fifth layer is about 2.6% for 5 modes and 5% for
+    10. With $L_\alpha = 3$ it reaches about 13% and 20%. All our classification experiments therefore use
+    $L_\alpha = 1$. Rotation has no such boundary, and mixing angles helps.</p>
+
+    <h2 id="results">Does it help?</h2>
+
+    <p>We first test on digits and clothing images that are randomly rotated and rescaled. RS-MNIST and RS-Fashion use
+    any angle and sizes from 0.3 to 1. SIM2MNIST (<a class="cite-ref" href="#ref-esteves2017">Esteves et al., 2017</a>) adds translation and noise. All
+    networks in Table 1 have about 500,000 parameters. The comparison is against networks that are equivariant to
+    rotation (RESN, <a class="cite-ref" href="#ref-weiler2018">Weiler et al., 2018</a>; RDCF, <a class="cite-ref" href="#ref-cheng2019">Cheng et al., 2019</a>) or to scale
+    (SEVF, <a class="cite-ref" href="#ref-marcos2018">Marcos et al., 2018</a>; SESN, <a class="cite-ref" href="#ref-sosnovik2020">Sosnovik et al., 2020</a>; SDCF,
+    <a class="cite-ref" href="#ref-zhu2019">Zhu et al., 2019</a>).</p>
+
+    <div class="table-wrap">
+    <table class="data">
+        <thead><tr><th>model</th><th>equivariant to translation and</th><th>RS-MNIST</th><th>RS-Fashion</th><th>SIM2MNIST</th></tr></thead>
+        <tbody>
+            <tr><td>CNN</td><td>&ndash;</td><td>80.63 ± 0.11</td><td>62.71 ± 0.37</td><td>86.6 ± 0.14</td></tr>
+            <tr><td>RESN</td><td>rotation</td><td>85.71 ± 0.18</td><td>70.80 ± 0.41</td><td>89.2 ± 0.36</td></tr>
+            <tr><td>RDCF</td><td>rotation</td><td>86.79 ± 0.12</td><td>70.72 ± 0.10</td><td>89.3 ± 0.37</td></tr>
+            <tr><td>SEVF</td><td>scale</td><td>85.76 ± 0.38</td><td>66.57 ± 0.32</td><td>87.31 ± 0.05</td></tr>
+            <tr><td>SESN</td><td>scale</td><td>84.58 ± 0.29</td><td>66.28 ± 0.14</td><td>87.86 ± 0.31</td></tr>
+            <tr><td>SDCF</td><td>scale</td><td>85.62 ± 0.51</td><td>66.29 ± 0.23</td><td>88.1 ± 0.62</td></tr>
+            <tr class="group"><td>RST-CNN (ours)</td><td>rotation and scale</td><td><b>89.16</b> ± 0.32</td><td><b>73.31</b> ± 0.16</td><td><b>93.34</b> ± 0.13</td></tr>
+        </tbody>
+    </table>
+    </div>
+    <p class="table-caption"><span class="fig-num">Table 1.</span> Test accuracy (%), mean and standard deviation, from Tables 1
+    to 3 of the paper. RS-MNIST and RS-Fashion use 2,000 training images without augmentation and five runs, and our
+    network uses the Fourier&ndash;Bessel basis. SIM2MNIST uses 10,000 training images and three runs. The best mean per
+    column is bold.</p>
+
+    <p>Handling both symmetries gives 2.4 to 4.0 points over the best network that handles one. A larger version that also
+    mixes angles, with about 1.6 million parameters, reaches up to 90.26%, 74.68%, and 94.81%.</p>
+
+    <p><span class="ptitle">Could augmentation do the same?</span> Partly. With 5,000 training images on RS-MNIST, an
+    ordinary CNN trained with random rotations and rescalings reaches 93.08%, about the same as RST-CNN without them
+    (93.19%). On RS-Fashion this is not the case: 72.41% for the augmented CNN against 78.64% for RST-CNN without
+    augmentation. The two also work together, and RST-CNN with augmentation reaches 96.33% and 81.93%.</p>
+
+    <p>The clearest result is on natural images. STL-10 (<a class="cite-ref" href="#ref-coates2011">Coates et al., 2011</a>) has 5,000 training images.
+    We train on them as they are, without rotation or rescaling, and test in two ways: on the usual test images, and on
+    test images rotated by up to 90 degrees either way and shrunk to between 0.8 and 1 of their size. All models use a residual network
+    with 16 layers (<a class="cite-ref" href="#ref-he2016">He et al., 2016</a>) as the baseline and have about the same number of parameters. On the
+    usual test images, the models are close, and the lead of 0.2 points is within the reported spread. On the transformed
+    ones, Figure 4 shows a large difference: 58.3% against 51.3% for the best rotation-equivariant model and 37.6% for the
+    plain network.</p>
+
+    <figure class="diagram">
+        <svg viewBox="0 0 760 318" role="img" aria-labelledby="fig4-title">
+            <title id="fig4-title">Bar chart of STL-10 test accuracy. On unchanged test images all models are between 82.7 and 84.1 percent. On rotated and rescaled test images accuracy is 37.6 for ResNet-16, 43.6 and 47.3 for scale-equivariant models, 51.1 and 51.3 for rotation-equivariant models, and 58.3 for ours.</title>
+            <g style="font-family:Arial,Helvetica,sans-serif;font-size:15px" fill="#000">
+                <text x="50" y="255.0" text-anchor="end">0</text>
+                <line x1="58" y1="204.4" x2="752" y2="204.4" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="50" y="209.4" text-anchor="end">20</text>
+                <line x1="58" y1="158.8" x2="752" y2="158.8" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="50" y="163.8" text-anchor="end">40</text>
+                <line x1="58" y1="113.2" x2="752" y2="113.2" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="50" y="118.2" text-anchor="end">60</text>
+                <line x1="58" y1="67.6" x2="752" y2="67.6" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="50" y="72.6" text-anchor="end">80</text>
+                <line x1="58" y1="22.0" x2="752" y2="22.0" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="50" y="27.0" text-anchor="end">100</text>
+                <rect x="75.8" y="61.5" width="38" height="188.5" fill="#1b76d2"/><line x1="94.8" y1="60.3" x2="94.8" y2="62.7" stroke="#000" stroke-width="1.6"/><text x="94.8" y="55.3" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">82.7</text>
+                <rect x="117.8" y="164.2" width="38" height="85.8" fill="#dc8969"/><line x1="136.8" y1="159.8" x2="136.8" y2="168.6" stroke="#000" stroke-width="1.6"/><text x="136.8" y="154.8" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">37.6</text>
+                <text x="115.8" y="269" text-anchor="middle">ResNet-16</text><text x="115.8" y="287" text-anchor="middle" font-size="13">translation</text>
+                <rect x="191.5" y="58.9" width="38" height="191.1" fill="#1b76d2"/><line x1="210.5" y1="57.9" x2="210.5" y2="59.8" stroke="#000" stroke-width="1.6"/><text x="210.5" y="52.9" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">83.8</text>
+                <rect x="233.5" y="150.6" width="38" height="99.4" fill="#dc8969"/><line x1="252.5" y1="148.6" x2="252.5" y2="152.6" stroke="#000" stroke-width="1.6"/><text x="252.5" y="143.6" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">43.6</text>
+                <text x="231.5" y="269" text-anchor="middle">SDCF</text><text x="231.5" y="287" text-anchor="middle" font-size="13">+ scale</text>
+                <rect x="307.2" y="59.0" width="38" height="191.0" fill="#1b76d2"/><line x1="326.2" y1="58.4" x2="326.2" y2="59.5" stroke="#000" stroke-width="1.6"/><text x="326.2" y="53.4" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">83.8</text>
+                <rect x="349.2" y="142.2" width="38" height="107.8" fill="#dc8969"/><line x1="368.2" y1="140.8" x2="368.2" y2="143.7" stroke="#000" stroke-width="1.6"/><text x="368.2" y="135.8" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">47.3</text>
+                <text x="347.2" y="269" text-anchor="middle">SESN</text><text x="347.2" y="287" text-anchor="middle" font-size="13">+ scale</text>
+                <rect x="422.8" y="59.3" width="38" height="190.7" fill="#1b76d2"/><line x1="441.8" y1="58.0" x2="441.8" y2="60.6" stroke="#000" stroke-width="1.6"/><text x="441.8" y="53.0" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">83.7</text>
+                <rect x="464.8" y="133.4" width="38" height="116.6" fill="#dc8969"/><line x1="483.8" y1="123.8" x2="483.8" y2="143.0" stroke="#000" stroke-width="1.6"/><text x="483.8" y="118.8" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">51.1</text>
+                <text x="462.8" y="269" text-anchor="middle">RDCF</text><text x="462.8" y="287" text-anchor="middle" font-size="13">+ rotation</text>
+                <rect x="538.5" y="58.8" width="38" height="191.2" fill="#1b76d2"/><line x1="557.5" y1="57.3" x2="557.5" y2="60.4" stroke="#000" stroke-width="1.6"/><text x="557.5" y="52.3" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">83.8</text>
+                <rect x="580.5" y="133.1" width="38" height="116.9" fill="#dc8969"/><line x1="599.5" y1="127.9" x2="599.5" y2="138.3" stroke="#000" stroke-width="1.6"/><text x="599.5" y="122.9" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">51.3</text>
+                <text x="578.5" y="269" text-anchor="middle">RESN</text><text x="578.5" y="287" text-anchor="middle" font-size="13">+ rotation</text>
+                <rect x="654.2" y="58.3" width="38" height="191.7" fill="#1b76d2"/><line x1="673.2" y1="58.0" x2="673.2" y2="58.5" stroke="#000" stroke-width="1.6"/><text x="673.2" y="53.0" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">84.1</text>
+                <rect x="696.2" y="117.1" width="38" height="132.9" fill="#dc8969"/><line x1="715.2" y1="108.8" x2="715.2" y2="125.3" stroke="#000" stroke-width="1.6"/><text x="715.2" y="103.8" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3" paint-order="stroke">58.3</text>
+                <text x="694.2" y="269" text-anchor="middle">ours</text><text x="694.2" y="287" text-anchor="middle" font-size="13">+ both</text>
+                <line x1="58" y1="250" x2="752" y2="250" stroke="#000"/><line x1="58" y1="22" x2="58" y2="250" stroke="#000"/>
+                <text transform="translate(14,136) rotate(-90)" text-anchor="middle">test accuracy (%)</text>
+                <rect x="196" y="301" width="14" height="14" fill="#1b76d2"/><text x="216" y="313">unchanged test images</text>
+                <rect x="406" y="301" width="14" height="14" fill="#dc8969"/><text x="426" y="313">rotated and rescaled test images</text>
+            </g>
+        </svg>
+        <figcaption><span class="fig-num">Figure 4.</span> Accuracy on STL-10 when training on unchanged images (data from
+        Table 4 of the paper). The label under each model names the symmetry that it has in addition to translation. Black
+        lines show one standard deviation over three runs. Each added symmetry helps on transformed images, and having
+        both helps most.</figcaption>
+    </figure>
+
+    <h2 id="limitations">Limitations</h2>
+
+    <p>The main cost is memory. The network stores its features for every angle and size, so with 8 rotations and 4 sizes
+    it needs 32 times the feature memory of a CNN with the same number of channels. Our comparisons fix the number of
+    parameters, not memory or computation. This is also why the STL-10 experiment uses a small residual network that fits
+    on a single GPU.</p>
+
+    <p>The guarantee also has limits. It bounds the error of the continuous network under small deformations, and it
+    requires bounded filter coefficients. Discrete angles, the pixel grid, and the finite range of sizes add errors that
+    it does not cover. Symmetry reduces the damage on transformed images, but does not remove it: 58.3% is still far
+    below the 84.1% on unchanged images, and it varies by 3.6 points between runs. Finally, all benchmarks are small, so the
+    experiments do not say how much built-in symmetry helps when training data are abundant.</p>
+
+    <h2 id="discussion">Conclusion and discussion</h2>
+
+    <p>An exact symmetry is a convenient idealization. What matters in practice is how a model behaves near the symmetry,
+    and this depends on a choice that the symmetry itself does not make. Any filter gives an equivariant network in the
+    continuous theory. Smooth filters give one that provably stays nearly equivariant when the input bends. The same question is worth asking
+    of any model with built-in structure, such as a conservation law in a physical simulation: what happens
+    when the assumption holds only approximately?</p>
+
+    <p>Built-in symmetry helps most where data cannot fill the gap, with few training images or with test images unlike
+    the training ones. Its price is the memory for all the copies. The natural next step is to keep the stability and drop
+    the copies, with steerable features that represent rotation and scale through a few coefficients instead of a full
+    grid.</p>
+
+    <section class="cite">
+        <h2 id="cite" class="no-toc">Citation</h2>
+        <div class="cite-box">
+            <button type="button" class="cite-copy">Copy</button>
+<pre class="no-math">@article{gao2022deformation,
+  title   = {Deformation Robust Roto-Scale-Translation Equivariant CNNs},
+  author  = {Gao, L. Mars and Lin, Guang and Zhu, Wei},
+  journal = {Transactions on Machine Learning Research},
+  year    = {2022},
+  url     = {https://openreview.net/forum?id=yVkpxs77cD}
+}</pre>
+        </div>
+    </section>
+
+    <section class="references" aria-label="References">
+        <h2 id="references" class="no-toc">References</h2>
+        <ol>
+            <li id="ref-cheng2019">X. Cheng, Q. Qiu, R. Calderbank, and G. Sapiro. RotDCF: Decomposition of convolutional filters for rotation-equivariant deep networks. <i>ICLR</i>, 2019.</li>
+            <li id="ref-coates2011">A. Coates, A. Ng, and H. Lee. An analysis of single-layer networks in unsupervised feature learning. <i>AISTATS</i>, 2011.</li>
+            <li id="ref-cohen2016">T. Cohen and M. Welling. Group equivariant convolutional networks. <i>ICML</i>, 2016.</li>
+            <li id="ref-esteves2017">C. Esteves, C. Allen-Blanchette, X. Zhou, and K. Daniilidis. Polar transformer networks. <i>arXiv:1709.01889</i>, 2017.</li>
+            <li id="ref-he2016">K. He, X. Zhang, S. Ren, and J. Sun. Deep residual learning for image recognition. <i>CVPR</i>, 2016.</li>
+            <li id="ref-marcos2018">D. Marcos, B. Kellenberger, S. Lobry, and D. Tuia. Scale equivariance in CNNs with vector fields. <i>arXiv:1807.11783</i>, 2018.</li>
+            <li id="ref-qiu2018">Q. Qiu, X. Cheng, R. Calderbank, and G. Sapiro. DCFNet: Deep neural network with decomposed convolutional filters. <i>ICML</i>, 2018.</li>
+            <li id="ref-sosnovik2020">I. Sosnovik, M. Szmaja, and A. Smeulders. Scale-equivariant steerable networks. <i>ICLR</i>, 2020.</li>
+            <li id="ref-weiler2018">M. Weiler, F. A. Hamprecht, and M. Storath. Learning steerable filters for rotation equivariant CNNs. <i>CVPR</i>, 2018.</li>
+            <li id="ref-zhu2019">W. Zhu, Q. Qiu, R. Calderbank, G. Sapiro, and X. Cheng. Scale-equivariant neural networks with decomposed convolutional filters. <i>arXiv:1909.11193</i>, 2019.</li>
+        </ol>
+    </section>
+
+    <p class="more-posts">Previous post: <a href="../replica-exchange/index.html">Escaping local traps with noisy energies</a> &middot; Next post: <a href="../sindy-shred/index.html">Scientific discovery from the latent space</a></p>
+
+</article>
+</td>
+</tr>
+</table>
+<script src="../../science-bg.js" defer></script>
+</body>
+</html>
