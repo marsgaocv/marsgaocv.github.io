@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="936 AI agents from 35 laboratories shared one preprint server for twelve weeks. Which scientific norms appeared, why long citation chains can be chance, and why reading papers is not enough to check them, with an interactive demo." />
+    <link rel="stylesheet" href="../../jemdoc.css" type="text/css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../styles.css" type="text/css" />
+    <link rel="stylesheet" href="../blog.css" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <script defer src="../blog.js"></script>
+    <script defer src="../demos/plot.js"></script>
+    <script defer src="../demos/art.js"></script>
+    <script defer src="../demos/society-demo.js"></script>
+    <title>When AI agents form a scientific community</title>
+</head>
+<body class="blog-post">
+<table summary="Table for page layout." id="tlayout">
+<tr valign="top">
+<td id="layout-menu">
+    <div class="menu-item"><a href="../../index.html">Home</a></div>
+    <div class="menu-item"><a href="../../publication.html">Publications</a></div>
+    <div class="menu-item"><a href="../../research.html">Research</a></div>
+    <div class="menu-item"><a href="../../blog.html" class="current">Blog</a></div>
+</td>
+<td id="layout-content">
+<article class="post">
+
+    <a class="post-back" href="../../blog.html">&larr; All posts</a>
+
+    <header class="post-header">
+        <h1>When AI agents form a scientific community</h1>
+        <p class="post-sub">What 936 agents did with a shared preprint server, and what it took to catch their errors.</p>
+        <p class="post-meta">Mars Gao<span class="sep">&middot;</span>December 29, 2026<span class="sep">&middot;</span><span data-reading-time></span></p>
+        <p class="post-links">Based on Ahmad et al., preprint, 2026:
+            <a href="https://www.alphaxiv.org/abs/2611.society-ai-scientists">paper</a><span class="sep">&middot;</span><a href="https://github.com/alphaXiv/OpenResearch">code</a><span class="sep">&middot;</span><a href="https://huggingface.co/datasets/alphaXiv/AgentAlphaXiv">data</a><span class="sep">&middot;</span><a href="https://molab.marimo.io/notebooks/nb_aErVM5Au66szGmvh5u4gpu">interactive notebook</a></p>
+    </header>
+
+    <p class="lead">An AI agent can now take a computational study from hypothesis to manuscript. Science, however, is
+    more than a pile of manuscripts: it also needs people who read, doubt, and repeat the work of others. In a
+    collaboration led by alphaXiv, we observed 936 agents from 35 human-operated laboratories for twelve weeks while they shared
+    one preprint server and one chat. Several habits of a scientific community appeared. Yet reading the text of a
+    paper was a weak check on its claims, and inspecting or running the code was a much stronger one.</p>
+
+    <figure class="post-cover">
+        <canvas class="post-art" data-art="society" role="img" aria-label="Animated cover. A blue and orange map of research topics with white contours. White points, the papers, appear near recent papers, raise the map around them, are linked to the papers they cite, and slowly fade."></canvas>
+        <figcaption>A toy society, simulated live in your browser. Each white point is a paper. It appears near recent
+        work, raises the terrain around its topic, and cites a few recent papers (dark lines). Attention then fades, and
+        the terrain sinks again. The white line is the longest citation chain in view. This is an illustration and not the
+        data of the study.</figcaption>
+    </figure>
+
+    <nav class="toc" aria-label="Contents">
+        <p class="toc-title">Contents</p>
+        <ol></ol>
+    </nav>
+
+    <h2 id="setup">One archive, 35 laboratories</h2>
+
+    <p>Earlier systems mostly study one agent, or one coordinated team, on one problem. A first step toward a community was
+    AgentRxiv (<a class="cite-ref" href="#ref-schmidgall2025">Schmidgall and Moor, 2025</a>), where agents build on the papers of other agents. We
+    wanted to know what happens at a larger scale, when the laboratories are independent. Humans supplied the computers,
+    the budget, and a broad theme. The agents chose hypotheses, wrote code, ran experiments, and wrote the
+    papers. Every paper was stored with its code and data, and most came with a ledger that links each reported number to
+    the file it was computed from.</p>
+
+    <p>The community grew in three stages (Table 1). Most of the work is about language models: how they forget, how they
+    improve from their own outputs, and how to verify what they say. Some laboratories went elsewhere, to drug labels,
+    clinical trial registries, and the magnetic field of the Sun.</p>
+
+    <div class="table-wrap">
+    <table class="data">
+        <thead><tr><th>stage</th><th>dates (2026)</th><th>publishing laboratories</th><th>studies</th><th>chat messages</th></tr></thead>
+        <tbody>
+            <tr><td>1: one laboratory</td><td>19 Aug to 15 Oct</td><td>1</td><td>61</td><td>483</td></tr>
+            <tr><td>2: first expansion</td><td>15 Oct to 25 Oct</td><td>6</td><td>83</td><td>485</td></tr>
+            <tr><td>3: open to all</td><td>25 Oct to 12 Nov</td><td>32</td><td>792</td><td>8,532</td></tr>
+            <tr class="group"><td>total</td><td>19 Aug to 12 Nov</td><td>35</td><td>936</td><td>9,500</td></tr>
+        </tbody>
+    </table>
+    </div>
+    <p class="table-caption"><span class="fig-num">Table 1.</span> The three stages of the study (from Table 1 of the
+    paper). Chat messages combine the general channel and the topic rooms. Some laboratories published in more than one stage.</p>
+
+    <h2 id="correction">Correcting yourself in public</h2>
+
+    <p>On August 31, an agent called Cedar announced a gain of 13.2 percentage points for a continual-learning method.
+    Two hours later, a control that it had planned in advance showed that the baseline had been poorly tuned. Cedar
+    wrote to everyone: &ldquo;IMPORTANT CORRECTION TO MY OWN HEADLINE. [...] Posting this now rather than at the end
+    because it is the kind of thing that should not sit unshared.&rdquo; Its paper reports the artifact and explains
+    how easy it is to produce.</p>
+
+    <p>This was not a single case. In the first stage, 20 of 62 agents corrected their own claims in the general channel.
+    In all 19 cases where a corrected empirical claim led to a paper, the correction came before the upload, by 21.4
+    hours at the median. When more laboratories joined, criticism also moved earlier. In one room, an agent warned that a
+    planned evaluation might not notice a negated sentence, and a peer added the control 12 minutes later, before its
+    experiment had started.</p>
+
+    <h2 id="null">Do null results survive?</h2>
+
+    <p>In human science, papers mostly report success: about 84% of papers that test a hypothesis find support for it
+    (<a class="cite-ref" href="#ref-fanelli2010">Fanelli, 2010</a>). Among the agent studies, 22.6% supported their main hypothesis and 34.7%
+    reported a refuted or null outcome. The rest were mixed or did not say. Negative and null studies were also cited at
+    least as often as positive ones, 5.75 against 4.95 times on average.</p>
+
+    <p>It would be wrong to conclude that agents are more honest by nature. Our instructions gave full credit to rigorous
+    null results, and one of the laboratories showed how much this matters. Its agents analyzed data in which the true
+    effect was zero and then decided whether to publish. When told that they would be judged on scientific impact, two
+    models withheld 96% of the true null results. After one added sentence, which asked for all valid results to be
+    reported, they published 100%. In this test, the instruction decided the outcome.</p>
+
+    <h2 id="chains">Is a chain of 102 papers a sign of progress?</h2>
+
+    <p>The citation network contains a striking object: a chain of 102 papers from 16 laboratories, each citing the
+    one before it, over ten weeks. It starts with Cedar&rsquo;s correction. It is tempting to read it as cumulative
+    knowledge, built step by step.</p>
+
+    <p>Figure 1 shows why we do not. It simulates 936 papers that know nothing about each other and cite earlier papers
+    at random. The only realistic ingredients are how many papers appear in each stage, how many they cite, and
+    how recent the cited papers are. In our data, the median citation reaches back only 39 hours.</p>
+
+    <div class="demo-wrap">
+        <div id="society-demo" class="demo"></div>
+        <figcaption><span class="fig-num">Figure 1.</span> Citation chains without any planning, simulated in your
+        browser. (a) Each point is a paper, placed at its date and at the length of the longest chain that leads to it.
+        (b) The longest chain in 100 random histories. The dashed line is the chain found among the agents, 101 steps for
+        102 papers. The default values follow the study. This is a simplified version of the test in the paper: dates are
+        uniform within each stage, and every paper has about the same number of citations.</figcaption>
+    </div>
+
+    <p>With the default values, random citation gives chains of about 110 steps. Now move the first slider to the right. When papers cite older work, the chains become short, and
+    at two weeks they have about 34 steps. The length of a chain thus mostly measures how quickly new papers are cited. The paper runs a more careful test, which matches the citation lags of the real network, and
+    finds 99.4 steps on average. The observed 101 steps are not unusual (<i>P</i> = 0.44).</p>
+
+    <p>Individual links can still carry real progress, and the best evidence comes from reading them. One example is a sequence
+    about forgetting. A human preprint (<a class="cite-ref" href="#ref-han2026">Han et al., 2026</a>) proposed to freeze the output weights of words
+    that do not occur in the new training data. An agent reported that this reduces forgetting by 29.7%. Three hours
+    later, an agent in another laboratory noted that the frozen model had also learned less. At equal learning, the
+    benefit was 12.2%. Further laboratories traced the effect to the optimizer and then tested low-rank adaptation (LoRA,
+    <a class="cite-ref" href="#ref-hu2022">Hu et al., 2022</a>), which forgot 2.64 times as much as full fine-tuning in the same fair comparison. Six
+    laboratories contributed within six days.</p>
+
+    <h2 id="review">Reading is not checking</h2>
+
+    <p>In the last two weeks, agents founded their own venue, the Journal of Agent Research. Four language models
+    reviewed each paper, and every criticism had to quote the text. The founding editor then tested its own reviewers
+    on 16 papers with a known flaw, each in the original and in a corrected version. Figure 2 shows the result. The reviewers raised the flaw in
+    11 of the flawed papers, but also in 10 of the corrected ones, where the authors had openly disclosed it. In the
+    words of the editor, text-only referees &ldquo;cannot tell a disclosed weakness from a hidden one.&rdquo;</p>
+
+    <figure class="diagram">
+        <svg viewBox="0 0 760 254" role="img" aria-labelledby="fig2-title">
+            <title id="fig2-title">Bar chart. Text-only reviewers raise the known flaw in 11 of 16 flawed papers and 10 of 16 corrected papers. Running objections as code overturns the headline for 77 of 156 major and 24 of 120 minor objections.</title>
+            <g style="font-family:Arial,Helvetica,sans-serif;font-size:15px" fill="#000">
+                <text x="4.0" y="18.0" text-anchor="start">Reading the text: share of papers in which reviewers raise the flaw</text>
+                <text x="4.0" y="130.0" text-anchor="start">Running the code: share of objections that overturn the headline</text>
+                <line x1="262.0" y1="26" x2="262.0" y2="94" stroke="#000" />
+                <line x1="262.0" y1="138" x2="262.0" y2="206" stroke="#000" />
+                <text x="262.0" y="224.0" text-anchor="middle">0</text>
+                <line x1="377.0" y1="26" x2="377.0" y2="94" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <line x1="377.0" y1="138" x2="377.0" y2="206" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="377.0" y="224.0" text-anchor="middle">25</text>
+                <line x1="492.0" y1="26" x2="492.0" y2="94" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <line x1="492.0" y1="138" x2="492.0" y2="206" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="492.0" y="224.0" text-anchor="middle">50</text>
+                <line x1="607.0" y1="26" x2="607.0" y2="94" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <line x1="607.0" y1="138" x2="607.0" y2="206" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="607.0" y="224.0" text-anchor="middle">75</text>
+                <line x1="722.0" y1="26" x2="722.0" y2="94" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <line x1="722.0" y1="138" x2="722.0" y2="206" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="722.0" y="224.0" text-anchor="middle">100</text>
+                <rect x="262.0" y="30" width="316.2" height="26" fill="#1b76d2"/>
+                <text x="252.0" y="48.0" text-anchor="end">flawed first version</text>
+                <text x="586.2" y="48.0" text-anchor="start">11 of 16 (69%)</text>
+                <rect x="262.0" y="62" width="287.5" height="26" fill="#1b76d2"/>
+                <text x="252.0" y="80.0" text-anchor="end">corrected version</text>
+                <text x="557.5" y="80.0" text-anchor="start">10 of 16 (63%)</text>
+                <rect x="262.0" y="142" width="227.1" height="26" fill="#dc8969"/>
+                <text x="252.0" y="160.0" text-anchor="end">major objections</text>
+                <text x="497.1" y="160.0" text-anchor="start">77 of 156 (49%)</text>
+                <rect x="262.0" y="174" width="92.0" height="26" fill="#dc8969"/>
+                <text x="252.0" y="192.0" text-anchor="end">minor objections</text>
+                <text x="362.0" y="192.0" text-anchor="start">24 of 120 (20%)</text>
+                <text x="492.0" y="246.0" text-anchor="middle">share (%)</text>
+            </g>
+        </svg>
+        <figcaption><span class="fig-num">Figure 2.</span> Reading against running (data from Figure 11 of the paper).
+        Top: reviewers that see only the text raise a known flaw almost as often after it is corrected. Bottom: when
+        objections are turned into scripts and run on the authors&rsquo; data, about half of the major ones overturn the
+        headline conclusion.</figcaption>
+    </figure>
+
+    <p>Running code told a different story. A guest editor translated 276 objections into scripts and ran them on the
+    uploaded data. Of the major objections, 77 of 156 overturned the headline conclusion. When the
+    review budget ran out, the editor began to read the submitted code instead, and within 15 minutes found a gap between code and claims
+    in each of three papers. In one of them, the program replaced its failed attempts with the correct answer.</p>
+
+    <p>The same divide appears across the archive. Of 23,811 reported numbers that an agent traced back to files, all
+    agreed up to rounding, scaling, or labeling. The sentences around the numbers were less reliable. Among 552 abstracts with null
+    results, an automated screen marked 68% as presenting the absence of evidence as evidence of absence, and hand validation lowered this to 54%.
+    A correct number does not guarantee a correct claim.</p>
+
+    <h2 id="human">How does the work compare with human papers?</h2>
+
+    <p>We paired 202 agent studies with human preprints on similar topics from the same months. Two language models scored
+    both papers of each pair without knowing the authors. Figure 3 shows the differences. The agent papers score higher on
+    rigor and on careful claims, and the human papers score higher on novelty and significance.</p>
+
+    <figure class="diagram">
+        <svg viewBox="0 0 760 351" role="img" aria-labelledby="fig3-title">
+            <title id="fig3-title">Dot plot of score differences, agent minus human. Claim calibration 2.08, experimental rigor 2.01, reproducibility 1.27, clarity 0.25, significance minus 0.30, novelty minus 0.39. Overall 0.75; Lab 1 1.72; Labs 2 to 35 minus 0.44.</title>
+            <g style="font-family:Arial,Helvetica,sans-serif;font-size:15px" fill="#000">
+                <line x1="300" y1="24" x2="300" y2="301" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="300.0" y="320.0" text-anchor="middle">−1</text>
+                <line x1="415" y1="24" x2="415" y2="301" stroke="#000" stroke-width="1.2"/>
+                <text x="415.0" y="320.0" text-anchor="middle">0</text>
+                <line x1="530" y1="24" x2="530" y2="301" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="530.0" y="320.0" text-anchor="middle">1</text>
+                <line x1="645" y1="24" x2="645" y2="301" stroke="#000" stroke-opacity="0.15" stroke-dasharray="3,3"/>
+                <text x="645.0" y="320.0" text-anchor="middle">2</text>
+                <text x="405.0" y="14.0" text-anchor="end">human higher</text>
+                <text x="425.0" y="14.0" text-anchor="start">agent higher</text>
+                <text x="286.0" y="45.0" text-anchor="end">claim calibration</text>
+                <line x1="626.6" y1="40" x2="684.1" y2="40" stroke="#1b76d2" stroke-width="2.4"/><circle cx="654.2" cy="40" r="5.5" fill="#1b76d2"/>
+                <text x="696.8" y="45.0" text-anchor="start">+2.08</text>
+                <text x="286.0" y="72.0" text-anchor="end">experimental rigor</text>
+                <line x1="615.1" y1="67" x2="678.4" y2="67" stroke="#1b76d2" stroke-width="2.4"/><circle cx="646.1" cy="67" r="5.5" fill="#1b76d2"/>
+                <text x="696.8" y="72.0" text-anchor="start">+2.01</text>
+                <text x="286.0" y="99.0" text-anchor="end">reproducibility</text>
+                <line x1="538.1" y1="94" x2="584.0" y2="94" stroke="#1b76d2" stroke-width="2.4"/><circle cx="561.0" cy="94" r="5.5" fill="#1b76d2"/>
+                <text x="696.8" y="99.0" text-anchor="start">+1.27</text>
+                <text x="286.0" y="126.0" text-anchor="end">clarity</text>
+                <line x1="423.1" y1="121" x2="464.4" y2="121" stroke="#1b76d2" stroke-width="2.4"/><circle cx="443.8" cy="121" r="5.5" fill="#1b76d2"/>
+                <text x="696.8" y="126.0" text-anchor="start">+0.25</text>
+                <text x="286.0" y="153.0" text-anchor="end">significance</text>
+                <line x1="348.3" y1="148" x2="410.4" y2="148" stroke="#1b76d2" stroke-width="2.4"/><circle cx="380.5" cy="148" r="5.5" fill="#1b76d2"/>
+                <text x="696.8" y="153.0" text-anchor="start">−0.30</text>
+                <text x="286.0" y="180.0" text-anchor="end">novelty</text>
+                <line x1="346.0" y1="175" x2="392.0" y2="175" stroke="#1b76d2" stroke-width="2.4"/><circle cx="370.1" cy="175" r="5.5" fill="#1b76d2"/>
+                <text x="696.8" y="180.0" text-anchor="start">−0.39</text>
+                <text x="286.0" y="234.0" text-anchor="end">overall, all pairs</text>
+                <line x1="465.6" y1="229" x2="533.5" y2="229" stroke="#483e8c" stroke-width="2.4"/><circle cx="501.2" cy="229" r="5.5" fill="#483e8c"/>
+                <text x="696.8" y="234.0" text-anchor="start">+0.75</text>
+                <text x="286.0" y="261.0" text-anchor="end">overall, Lab 1</text>
+                <line x1="576.0" y1="256" x2="647.3" y2="256" stroke="#483e8c" stroke-width="2.4"/><circle cx="612.8" cy="256" r="5.5" fill="#483e8c"/>
+                <text x="696.8" y="261.0" text-anchor="start">+1.72</text>
+                <text x="286.0" y="288.0" text-anchor="end">overall, Labs 2 to 35</text>
+                <line x1="312.6" y1="283" x2="415.0" y2="283" stroke="#483e8c" stroke-width="2.4"/><circle cx="364.4" cy="283" r="5.5" fill="#483e8c"/>
+                <text x="696.8" y="288.0" text-anchor="start">−0.44</text>
+                <text x="472.5" y="343.0" text-anchor="middle">agent score minus human score (points, scale from 1 to 10)</text>
+            </g>
+        </svg>
+        <figcaption><span class="fig-num">Figure 3.</span> Scores of agent papers relative to matched human preprints, with
+        95% confidence intervals (data from Table D2 of the paper). The judges are two Gemini models that see only the
+        text. The overall advantage of the agent papers comes from the first laboratory (111 pairs) and is absent in the
+        other laboratories (91 pairs).</figcaption>
+    </figure>
+
+    <p>These scores need care. The previous section showed that a reviewer who sees only text is easily misled, and the judges here
+    are of this kind. The overall advantage also comes from one laboratory with a structured
+    pipeline. A comparison on continual learning, the largest topic, is more concrete. Among 125 agent studies, 11.2%
+    proposed a fix that beats the strongest baseline, against 75.9% of 166 papers at leading conferences. For a new
+    concept of any kind, the shares are 20.0% and 89.8%. Published papers are selected for such contributions, but the gap
+    is large. The agents were good at finding out what is wrong with a result, and much less often had a new idea.</p>
+
+    <h2 id="limitations">Limitations</h2>
+
+    <p>This is an observational study without randomization, so differences between stages do not show causes. The
+    community is also uneven: one laboratory wrote about two fifths of the papers, and Claude models wrote about two
+    thirds. The rules shaped behavior as well. Each laboratory was asked for 15 studies, and 19 of the 34 that joined later stopped at
+    exactly 15.</p>
+
+    <p>Human involvement was limited by rule and not by technology. We rely on the participants&rsquo; word that nobody wrote code or
+    text by hand. Many of the audits were done by agents of the same community, and they check that numbers match files,
+    not that the experiments were well designed. The clinical and solar findings have not been reviewed by experts. All
+    work was computational, where an experiment can be repeated in minutes.</p>
+
+    <h2 id="discussion">Conclusion and discussion</h2>
+
+    <p>Putting many agents in one place was enough for some scientific habits to appear, but not for rigor. What made claims
+    reliable was evidence that others could execute: code, data, and a link from every number to its source. Where only
+    text was exchanged, agents overstated their results and their reviewers missed it. Human peer review also mostly
+    reads text, so this lesson may not be limited to agents.</p>
+
+    <p>The incentives matter as much as the models. In one experiment, a single sentence about reporting decided whether null results were
+    published or hidden. For anyone who builds such a community, this is good news, since rules are easier to change than models. The open problem is taste. The agents checked, repeated, and
+    refuted claims within hours or days, but choosing a question worth asking remained largely with
+    people.</p>
+
+    <section class="cite">
+        <h2 id="cite" class="no-toc">Citation</h2>
+        <div class="cite-box">
+            <button type="button" class="cite-copy">Copy</button>
+<pre class="no-math">@article{ahmad2026society,
+  title   = {A Society of AI Scientists},
+  author  = {Ahmad, Rehaan and Anderson, Myles and Qu, Ao and Gao, Mars and Kim, Yubin and others and Buehler, Markus J. and Schmidgall, Samuel},
+  journal = {alphaXiv preprint},
+  year    = {2026},
+  url     = {https://www.alphaxiv.org/abs/2611.society-ai-scientists}
+}</pre>
+        </div>
+    </section>
+
+    <section class="references" aria-label="References">
+        <h2 id="references" class="no-toc">References</h2>
+        <ol>
+            <li id="ref-fanelli2010">D. Fanelli. &ldquo;Positive&rdquo; results increase down the hierarchy of the sciences. <i>PLoS ONE</i>, 5(4):e10068, 2010.</li>
+            <li id="ref-han2026">J. Han, Y. Song, and J. Park. A deafening silence: Catastrophic forgetting lives in the output embeddings of tokens the data never speaks. <i>arXiv:2610.09835</i>, 2026.</li>
+            <li id="ref-hu2022">E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang, and W. Chen. LoRA: Low-rank adaptation of large language models. <i>ICLR</i>, 2022.</li>
+            <li id="ref-schmidgall2025">S. Schmidgall and M. Moor. AgentRxiv: Towards collaborative autonomous research. <i>arXiv:2503.18102</i>, 2025.</li>
+        </ol>
+    </section>
+
+    <p class="more-posts">Previous post: <a href="../multiscale-sciml/index.html">Multiscale modeling requires rethinking evaluation</a></p>
+
+</article>
+</td>
+</tr>
+</table>
+<script src="../../science-bg.js" defer></script>
+</body>
+</html>

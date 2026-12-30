@@ -1,6 +1,6 @@
 /*
  * Generative cover art for the blog, computed live from each paper's own
- * dynamics. Mount with <canvas class="post-art" data-art="sindy|multiscale|replica">.
+ * dynamics. Mount with <canvas class="post-art" data-art="sindy|multiscale|replica|society">.
  *
  * sindy:      a schematic ocean temperature field whose seasonal seesaw, tropical
  *             Pacific pulse, and drifting bands are weighted by the latent state of
@@ -12,6 +12,9 @@
  * replica:    replica exchange Langevin dynamics (Deng et al., ICML 2020) on a 2-D
  *             energy landscape with many wells. A cold particle (white) and a hot one
  *             (orange) swap positions with the noise-corrected swap rate.
+ * society:    a map of research topics in the spirit of Ahmad et al. (2026). Simulated papers
+ *             appear near recent ones, raise the terrain around them, cite recent work,
+ *             and fade. The white line is the longest citation chain in view.
  *
  * Honors prefers-reduced-motion and the site's "Pause motion" toggle, and
  * only animates while visible.
@@ -362,7 +365,123 @@
         return { step: step, draw: draw, state: function () { return { cold: cold, hot: hot, swap: swap, t: t, wells: wells }; } };
     }
 
-    var ARTS = { sindy: sindyArt, multiscale: multiscaleArt, replica: replicaArt };
+    /* ───────────── A society of AI scientists: papers raise the terrain around them and cite recent neighbors ───────────── */
+    function societyArt(canvas) {
+        var GH = 60, LIFE = 1000, EVERY = 24, seed = 7, t = 0, papers = [], next = 0, G = null;
+        function r() { // seeded, so that every visit starts from the same picture
+            seed = seed + 0x6D2B79F5 | 0;
+            var x = Math.imul(seed ^ seed >>> 15, 1 | seed);
+            x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+            return ((x ^ x >>> 14) >>> 0) / 4294967296;
+        }
+        function gauss() { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); }
+        function recent() { // attention fades with age
+            var s = 0, i, w = papers.map(function (p) { var a = Math.exp(-(t - p.t) / 230); s += a; return a; }), u = r() * s;
+            for (i = 0; i < w.length - 1; i++) { u -= w[i]; if (u < 0) break; }
+            return papers[i];
+        }
+        // Positions are in units of the cover height; x runs over ASP heights.
+        var ASP = 3.2;
+        function publish() {
+            var p = { t: t, x: 0, y: 0, a: 0.75 + 0.5 * r(), s: 0.13 + 0.07 * r(), refs: [], depth: 0, via: null };
+            var src = papers.length && r() > 0.1 ? recent() : null;
+            for (var k = 0; k < 12; k++) {
+                p.x = src ? src.x + 0.24 * gauss() : ASP * (0.08 + 0.84 * r());
+                p.y = src ? src.y + 0.19 * gauss() : 0.14 + 0.72 * r();
+                if (p.x > 0.1 && p.x < ASP - 0.1 && p.y > 0.09 && p.y < 0.91) break;
+            }
+            p.x = Math.max(0.1, Math.min(ASP - 0.1, p.x)); p.y = Math.max(0.09, Math.min(0.91, p.y));
+            if (src) p.refs.push(src);
+            for (k = 0; k < 2 && papers.length > 2; k++) { var q = recent(); if (p.refs.indexOf(q) < 0) p.refs.push(q); }
+            p.refs.forEach(function (q) { if (q.depth + 1 > p.depth) { p.depth = q.depth + 1; p.via = q; } });
+            papers.push(p);
+        }
+        function step() {
+            t++;
+            if (t >= next) { publish(); next = t + EVERY * (0.4 + 1.2 * r()); }
+            while (papers.length && t - papers[0].t > LIFE) {
+                var old = papers.shift(); // forget it, so that the history does not grow without end
+                papers.forEach(function (p) { p.refs = p.refs.filter(function (q) { return q !== old; }); if (p.via === old) p.via = null; });
+            }
+        }
+        function weight(p) { var a = t - p.t; return smooth(a / 70) * (1 - smooth((a - 350) / (LIFE - 350))); }
+        function draw() {
+            var g = fit(canvas), ctx = g.ctx, w = g.w, h = g.h, i, j;
+            var gw = Math.max(8, Math.round(GH * w / h));
+            if (!G || G.w !== gw) {
+                var c = document.createElement('canvas'); c.width = gw; c.height = GH;
+                var x = c.getContext('2d');
+                G = { c: c, x: x, w: gw, img: x.createImageData(gw, GH), val: new Float32Array(gw * GH) };
+            }
+            var kx = ASP / gw, ky = 1 / GH, val = G.val;
+            for (j = 0; j < GH; j++) for (i = 0; i < gw; i++) {
+                var X = i * kx, Y = j * ky;
+                val[j * gw + i] = 0.1 + 0.07 * Math.sin(2.3 * X + 1.7 * Y + t / 190) + 0.06 * Math.sin(3.1 * Y - 1.3 * X + t / 240);
+            }
+            papers.forEach(function (p) {
+                var a = 0.42 * p.a * weight(p), R = 2.6 * p.s;
+                if (a < 0.002) return;
+                var i0 = Math.max(0, Math.floor((p.x - R) / kx)), i1 = Math.min(gw - 1, Math.ceil((p.x + R) / kx)),
+                    j0 = Math.max(0, Math.floor((p.y - R) / ky)), j1 = Math.min(GH - 1, Math.ceil((p.y + R) / ky));
+                for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
+                    var dx = (i + 0.5) * kx - p.x, dy = (j + 0.5) * ky - p.y;
+                    val[j * gw + i] += a * Math.exp(-(dx * dx + dy * dy) / (2 * p.s * p.s));
+                }
+            });
+            for (i = 0; i < val.length; i++) {
+                val[i] = 1.25 * (1 - Math.exp(-val[i])); // crowded topics saturate
+                var col = lerpColor(SST_STOPS, val[i]);
+                G.img.data[4 * i] = col[0]; G.img.data[4 * i + 1] = col[1]; G.img.data[4 * i + 2] = col[2]; G.img.data[4 * i + 3] = 255;
+            }
+            G.x.putImageData(G.img, 0, 0);
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(G.c, 0, 0, w, h);
+            ctx.lineWidth = 0.8;
+            for (i = 0; i < 6; i++) {
+                ctx.strokeStyle = 'rgba(255,255,255,' + (i % 2 ? 0.28 : 0.5) + ')';
+                contours(ctx, val, gw, GH, w / gw, h / GH, 0.26 + 0.14 * i);
+            }
+            var sx = w / ASP, sy = h, big = w > 420;
+            function curve(p, q, f) { // a citation, drawn from the new paper back to the older one
+                var x0 = p.x * sx, y0 = p.y * sy, x1 = q.x * sx, y1 = q.y * sy;
+                var mx = (x0 + x1) / 2 + 0.16 * (y1 - y0), my = (y0 + y1) / 2 - 0.16 * (x1 - x0);
+                ctx.beginPath(); ctx.moveTo(x0, y0);
+                ctx.quadraticCurveTo(x0 + (mx - x0) * f, y0 + (my - y0) * f, // the first part of the curve, up to the fraction f
+                    (1 - f) * (1 - f) * x0 + 2 * f * (1 - f) * mx + f * f * x1, (1 - f) * (1 - f) * y0 + 2 * f * (1 - f) * my + f * f * y1);
+                ctx.stroke();
+            }
+            ctx.lineCap = 'round';
+            papers.forEach(function (p) {
+                var f = smooth((t - p.t) / 45);
+                p.refs.forEach(function (q) {
+                    ctx.strokeStyle = 'rgba(20,30,60,' + (0.4 * Math.min(weight(p), weight(q)) + 0.06).toFixed(3) + ')'; ctx.lineWidth = big ? 0.9 : 0.6;
+                    curve(p, q, f);
+                });
+            });
+            // The longest chain among the papers in view.
+            var best = null;
+            papers.forEach(function (p) { if (t - p.t > 45) { var n = 0, q = p; while (q.via) { n++; q = q.via; } if (!best || n > best.n) best = { n: n, p: p }; } });
+            for (var b = best && best.p; b && b.via; b = b.via) {
+                ctx.strokeStyle = 'rgba(255,255,255,' + (0.95 * Math.min(1, 0.15 + weight(b.via))).toFixed(3) + ')'; ctx.lineWidth = big ? 2.2 : 1.5;
+                curve(b, b.via, 1);
+            }
+            papers.forEach(function (p) {
+                var a = t - p.t, m = weight(p), rad = (big ? 3.4 : 2.3) * (0.55 + 0.45 * m);
+                if (a < 60) { // a ring for each new paper
+                    ctx.strokeStyle = 'rgba(255,255,255,' + (1 - a / 60).toFixed(3) + ')'; ctx.lineWidth = 1.4;
+                    ctx.beginPath(); ctx.arc(p.x * sx, p.y * sy, rad + a * (big ? 0.3 : 0.17), 0, 7); ctx.stroke();
+                }
+                ctx.globalAlpha = a < 60 ? 1 : 0.2 + 0.8 * m;
+                ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111'; ctx.lineWidth = big ? 1.1 : 0.8;
+                ctx.beginPath(); ctx.arc(p.x * sx, p.y * sy, rad, 0, 7); ctx.fill(); ctx.stroke();
+                ctx.globalAlpha = 1;
+            });
+        }
+        for (var k = 0; k < 900; k++) step(); // start with a populated map
+        return { step: step, draw: draw, seek: function (v) { while (t < 900 + v) step(); draw(); } };
+    }
+
+    var ARTS = { sindy: sindyArt, multiscale: multiscaleArt, replica: replicaArt, society: societyArt };
 
     function start(canvas) {
         var make = ARTS[canvas.getAttribute('data-art')];
