@@ -640,3 +640,13 @@ canvas.post-art.blog-thumb {
     .post-cover canvas.post-art { height: 200px; }
     canvas.post-art.blog-thumb { max-width: 360px; height: 160px; }
 }
+
+/* Covers on the publications page (blog/demos/pub-art.js) */
+li.publication-item { display: flow-root; }
+.pub-thumb { float: right; width: 220px; margin-left: 1.75rem; }
+.pub-thumb canvas.post-art { height: 140px; }
+
+@media screen and (max-width: 768px) {
+    .pub-thumb { float: none; display: block; width: auto; max-width: 360px; margin: 0 0 0.8rem; }
+    .pub-thumb canvas.post-art { height: 160px; }
+}
