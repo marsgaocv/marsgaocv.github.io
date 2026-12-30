@@ -18,7 +18,7 @@
  * tensors      strain-rate tensors of moving vortices, drawn as ellipses
  * hub          27 forecasts per week and their median
  * swarm        two kinds of drones that explore a floor plan together
- * ensemble     eight networks, each in charge of one range of rotation angles
+ * ensemble     a full turn unrolled: one curve per network, from spike to slab, over the digit at that angle
  */
 (function () {
     'use strict';
@@ -457,22 +457,50 @@
         };
     });
 
-    A.ensemble = art(160, function () {
-        function seven(ctx, s) { // the digit 7, in units of its half height
-            ctx.beginPath(); [[-0.6, -0.95], [0.65, -0.95], [0.65, -0.62], [-0.05, 0.95], [-0.45, 0.95], [0.2, -0.58], [-0.6, -0.58]].forEach(function (p) { ctx.lineTo(p[0] * s, p[1] * s); }); ctx.closePath(); ctx.fill();
+    // Shared by the rotation covers: a pixel digit 3, and how well a network reads an angle away from its own.
+    var THREE = (function () {
+        var P = [], i, a;
+        for (i = 0; i <= 14; i++) { a = -2.5 + 3.95 * i / 14; P.push([0.29 * Math.cos(a), -0.27 + 0.27 * Math.sin(a)]); }
+        for (i = 0; i <= 14; i++) { a = -1.45 + 4.05 * i / 14; P.push([0.02 + 0.33 * Math.cos(a), 0.29 + 0.31 * Math.sin(a)]); }
+        return P;
+    })();
+    function threeInk(x, y) { // soft stroke: the distance to the nearest segment
+        var d = 9;
+        for (var k = 1; k < THREE.length; k++) {
+            var q = THREE[k - 1], dx = THREE[k][0] - q[0], dy = THREE[k][1] - q[1], f = clamp(((x - q[0]) * dx + (y - q[1]) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1);
+            d = Math.min(d, Math.hypot(x - q[0] - f * dx, y - q[1] - f * dy));
         }
+        return 1 - smooth((d - 0.05) / 0.09);
+    }
+    function pixelThree(ctx, cx, cy, side, N, th, color, empty, round) {
+        var c = side / N, co = Math.cos(th), si = Math.sin(th);
+        for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+            var X = ((i + 0.5) / N - 0.5) * 2, Y = ((j + 0.5) / N - 0.5) * 2;
+            if (round && X * X + Y * Y > 1) continue;
+            var v = threeInk((X * co + Y * si) / 1.12, (-X * si + Y * co) / 1.12);
+            ctx.fillStyle = v > 0.02 ? 'rgba(' + color + ',' + (0.06 + 0.94 * v).toFixed(3) + ')' : empty;
+            ctx.fillRect(cx - side / 2 + (i + 0.06) * c, cy - side / 2 + (j + 0.06) * c, 0.88 * c, 0.88 * c);
+        }
+    }
+    function apart(p, q) { var d = (p - q) % TAU; return d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d; }
+    var EIGHT = [[72, 62, 140], [27, 118, 210], [220, 137, 105], [122, 112, 192]];
+
+    A.ensemble = art(60, function () { // the full turn unrolled: hills, one per network, over a row of turned digits
+        // Each network responds in its own way: [height, half width in steps, flatness], from a spike (1.3) to a slab (7).
+        var FORM = [[0.43, 0.34, 1.35], [0.2, 0.74, 7], [0.32, 0.55, 2], [0.45, 0.27, 1.5], [0.25, 0.68, 4.5], [0.37, 0.42, 1.7], [0.16, 0.8, 7], [0.3, 0.5, 2.6]];
         return function (ctx, w, h, t, u) {
-            ctx.fillStyle = PAPER; ctx.fillRect(0, 0, w, h);
-            var a = t / 170, cx = w / 2, cy = h / 2, far = Math.hypot(w, h), step = TAU / 8, C = [PURPLE, BLUE, ORANGE, '#7a70c0'];
-            for (var k = 0; k < 8; k++) { // one network per range of angles; the one in charge of the current angle lights up
-                var mid = k * step - Math.PI / 2, d = Math.abs(((a - k * step) % TAU + TAU + Math.PI) % TAU - Math.PI), on = 1 - smooth((d - 0.4 * step) / (0.25 * step));
-                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, far, mid - step / 2, mid + step / 2); ctx.closePath();
-                ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 0.2 + 0.8 * on; ctx.fillStyle = C[k % 4]; ctx.fill(); ctx.globalAlpha = 1;
-                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * u; ctx.stroke();
-                ctx.save(); ctx.translate(cx + 0.36 * w * Math.cos(mid), cy + 0.4 * h * Math.sin(mid)); ctx.rotate(k * step); ctx.fillStyle = on > 0.5 ? '#fff' : 'rgba(23,21,63,0.55)'; seven(ctx, 0.07 * h); ctx.restore();
+            ctx.fillStyle = '#fbfaf8'; ctx.fillRect(0, 0, w, h);
+            var th = t / 95, step = w / 4.4, y0 = 0.6 * h, x0 = w / 2, k, first = Math.floor(th / (TAU / 8)) - 4;
+            ctx.globalCompositeOperation = 'multiply';
+            for (k = first; k < first + 10; k++) {
+                var x = x0 + (k - th / (TAU / 8)) * step, on = Math.exp(-Math.pow((x - x0) / step, 2) / 0.28), F = FORM[((k % 8) + 8) % 8], top = h * F[0] * (1 + 0.24 * on);
+                ctx.beginPath(); ctx.moveTo(x - 1.5 * step, y0);
+                for (var i = -75; i <= 75; i++) { var d = i / 50; ctx.lineTo(x + d * step, y0 - top * Math.exp(-Math.pow(Math.abs(d) / F[1], F[2]))); }
+                ctx.lineTo(x + 1.5 * step, y0);
+                ctx.closePath(); ctx.fillStyle = 'rgba(' + EIGHT[((k % 4) + 4) % 4] + ',' + (0.2 + 0.62 * on).toFixed(3) + ')'; ctx.fill();
             }
-            dot(ctx, cx, cy, 0.3 * h, '#fff', '#111', 1.1 * u);
-            ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.fillStyle = '#111'; seven(ctx, 0.19 * h); ctx.restore();
+            ctx.globalCompositeOperation = 'source-over';
+            for (k = first; k < first + 10; k++) { x = x0 + (k - th / (TAU / 8)) * step; on = Math.exp(-Math.pow((x - x0) / step, 2) / 0.28); pixelThree(ctx, x, 0.81 * h, (0.25 + 0.06 * on) * h, 18, k * TAU / 8, on > 0.5 ? '35,28,82' : '140,132,190', 'rgba(72,62,140,0.05)'); }
         };
     });
 
