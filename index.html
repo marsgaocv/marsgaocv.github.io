@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css" type="text/css" />
+    <link rel="stylesheet" href="blog/blog.css" type="text/css" />
     <title>Mars (Liyao) Gao</title>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZN31ZJT66E"></script>
@@ -128,7 +129,7 @@
     <h2>Selected publications</h2>
     <ul class="pubs">
         <li class="pub">
-            <img class="pub-thumb" src="imgs/multiscale_bbce.png" alt="Four reconstructions of a two-scale Lorenz-96 field with identical RMSE but different band-balanced concordance errors" />
+            <a class="pub-thumb" href="https://arxiv.org/abs/2612.25079" tabindex="-1"><canvas class="post-art" data-art="multiscale" role="img" aria-label="Animated illustration: a two-scale chaotic system that separates into a slow and a fast layer"></canvas></a>
             <div>
                 <a class="pub-title" href="https://arxiv.org/abs/2612.25079">Multiscale Scientific Machine Learning Needs Scale-Resolved Evaluation and Design.</a>
                 <div class="pub-authors">Yuxuan Bao, Xingyue Zhang, <b>Mars L. Gao</b>, J. Nathan Kutz.</div>
@@ -137,7 +138,7 @@
         </li>
 
         <li class="pub">
-            <img class="pub-thumb" src="imgs/sindy_shred.png" alt="SINDy-SHRED architecture" />
+            <a class="pub-thumb" href="https://www.pnas.org/doi/10.1073/pnas.2508144123" tabindex="-1"><canvas class="post-art" data-art="sindy" role="img" aria-label="Animated illustration: an ocean temperature field sampled by three sensors"></canvas></a>
             <div>
                 <a class="pub-title" href="https://www.pnas.org/doi/10.1073/pnas.2508144123">Sparse identification of nonlinear dynamics and Koopman operators with Shallow Recurrent Decoder Networks.</a>
                 <div class="pub-authors"><b>Mars L. Gao</b>, Jan P. Williams, J. Nathan Kutz.</div>
@@ -146,7 +147,7 @@
         </li>
 
         <li class="pub">
-            <img class="pub-thumb" src="imgs/research/uq_shred_sst_spatial.png" alt="UQ-SHRED on sea-surface temperature: ground truth, median reconstruction, absolute error and 95% interval width" />
+            <a class="pub-thumb" href="https://arxiv.org/pdf/2604.01305" tabindex="-1"><canvas class="post-art" data-art="uq" role="img" aria-label="Animated illustration: three noisy sensor signals pass through a network, and each new draw of noise adds one possible field to a stack"></canvas></a>
             <div>
                 <a class="pub-title" href="https://arxiv.org/pdf/2604.01305">UQ-SHRED: uncertainty quantification of shallow recurrent decoder networks for sparse sensing via engression.</a>
                 <div class="pub-authors"><b>Mars L. Gao</b>, Yuxuan Bao, Amy S. Rude, Xingyue Zhang, Xinwei Shen, J. Nathan Kutz.</div>
@@ -155,7 +156,7 @@
         </li>
 
         <li class="pub">
-            <img class="pub-thumb" src="imgs/sendai.png" alt="SENDAI framework" />
+            <a class="pub-thumb" href="https://openreview.net/pdf?id=C3bYCBrs45" tabindex="-1"><canvas class="post-art" data-art="sendai" role="img" aria-label="Animated illustration: a blurred landscape that a passing correction sharpens into parcels"></canvas></a>
             <div>
                 <a class="pub-title" href="https://openreview.net/pdf?id=C3bYCBrs45">SENDAI: A Hierarchical Sparse-measurement, EfficieNt Data AssImilation Framework.</a>
                 <div class="pub-authors">Xingyue Zhang, Yuxuan Bao, <b>Mars L. Gao</b>, J. Nathan Kutz.</div>
@@ -164,7 +165,7 @@
         </li>
 
         <li class="pub">
-            <img class="pub-thumb" src="imgs/prsa_bayesian_sindy.png" alt="Bayesian autoencoder architecture" />
+            <a class="pub-thumb" href="https://royalsocietypublishing.org/doi/10.1098/rspa.2023.0506" tabindex="-1"><canvas class="post-art" data-art="pendulum" role="img" aria-label="Animated illustration: a pendulum in video pixels next to its orbits for several values of gravity"></canvas></a>
             <div>
                 <a class="pub-title" href="https://royalsocietypublishing.org/doi/10.1098/rspa.2023.0506">Bayesian autoencoders for data-driven discovery of coordinates, governing equations and fundamental constants.</a>
                 <div class="pub-authors"><b>Mars L. Gao</b>, J. Nathan Kutz.</div>
@@ -173,7 +174,7 @@
         </li>
 
         <li class="pub">
-            <img class="pub-thumb" src="imgs/convergence.png" alt="Posterior distributions of model coefficients" />
+            <a class="pub-thumb" href="https://arxiv.org/pdf/2301.12649" tabindex="-1"><canvas class="post-art" data-art="ridges" role="img" aria-label="Animated illustration: a stack of distributions that narrow and settle as the data grow"></canvas></a>
             <div>
                 <a class="pub-title" href="https://arxiv.org/pdf/2301.12649">Convergence of uncertainty estimates in ensemble and Bayesian sparse model discovery.</a>
                 <div class="pub-authors"><b>Mars L. Gao</b>, Urban Fasel, Steven L. Brunton, J. Nathan Kutz.</div>
@@ -186,6 +187,8 @@
 </td>
 </tr>
 </table>
+<script src="blog/demos/pub-art.js" defer></script>
+<script src="blog/demos/art.js" defer></script>
 <script src="science-bg.js" defer></script>
 </body>
 </html>

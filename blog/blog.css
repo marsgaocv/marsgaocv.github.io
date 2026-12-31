@@ -645,8 +645,12 @@ canvas.post-art.blog-thumb {
 li.publication-item { display: flow-root; }
 .pub-thumb { float: right; width: 220px; margin-left: 1.75rem; }
 .pub-thumb canvas.post-art { height: 140px; }
+.pub { grid-template-columns: 220px minmax(0, 1fr); }
+.pub > .pub-thumb { float: none; margin: 0; }
 
 @media screen and (max-width: 768px) {
     .pub-thumb { float: none; display: block; width: auto; max-width: 360px; margin: 0 0 0.8rem; }
     .pub-thumb canvas.post-art { height: 160px; }
+    .pub { grid-template-columns: 1fr; }
+    .pub > .pub-thumb { width: 100%; }
 }
