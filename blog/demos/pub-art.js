@@ -18,6 +18,7 @@
  * tensors      strain-rate tensors of moving vortices, drawn as ellipses
  * hub          27 forecasts per week and their median
  * swarm        two kinds of drones that explore a floor plan together
+ * quake        an earthquake swarm that climbs through the crust, and the record section its waves write at the surface
  * ensemble     a full turn unrolled: one curve per network, from spike to slab, over the digit at that angle
  */
 (function () {
@@ -501,6 +502,75 @@
             }
             ctx.globalCompositeOperation = 'source-over';
             for (k = first; k < first + 10; k++) { x = x0 + (k - th / (TAU / 8)) * step; on = Math.exp(-Math.pow((x - x0) / step, 2) / 0.28); pixelThree(ctx, x, 0.81 * h, (0.25 + 0.06 * on) * h, 18, k * TAU / 8, on > 0.5 ? '35,28,82' : '140,132,190', 'rgba(72,62,140,0.05)'); }
+        };
+    });
+
+    A.quake = art(760, function () { // a swarm climbs from its base; its P and S waves reach the stations and write their traces
+        var T = 1500, LAST = 1290, VP = 0.0135, VS = VP / 1.75, UP = 0.0036, GROUND = 0.4, r = rng(16), E = [], BIG = [], i;
+        var SEG = [[-0.03, 0.5, -0.1, 0.95], [0.09, 0.25, 0.0, 0.72], [0.22, 0.0, 0.1, 0.42]]; // steep segments: x and height at the bottom, then at the top
+        var HEAT = ramp(['#fff0b8', '#fbc56d', '#ee8a56', '#d9534a']), ROCK = ['#5b51a3', '#4a4090', '#3a317a', '#2b2463', '#1f1a4d', '#17153f'];
+        for (i = 0; i < 330; i++) {
+            var a = i / 330, front = 0.1 + 0.9 * Math.pow(a, 0.75), z = front * (1 - 0.55 * r() * r()), x, big = i % 11 === 5;
+            if (z < 0.14 || r() < 0.1) { z = 0.07 * r(); x = -0.12 + 0.44 * r(); } // the flat base
+            else {
+                var fit = SEG.filter(function (g) { return z >= g[1] && z <= g[3]; }), g = fit[Math.floor(r() * fit.length)] || SEG[0];
+                x = g[0] + (g[2] - g[0]) * (z - g[1]) / (g[3] - g[1]) + 0.014 * normal(r);
+            }
+            var e = { t: 20 + a * (LAST - 20) + 4 * r(), x: x, z: z, a: a, m: big ? 0.75 + 0.5 * r() : 0.25 + 0.35 * r() };
+            E.push(e); if (big) BIG.push(e);
+        }
+        function ground(x) { return GROUND + 0.012 * Math.sin(3.1 * x + 0.6) + 0.007 * Math.sin(8.3 * x + 2); } // in heights, x too
+        function wave(s) { return Math.abs(s) > 16 ? 0 : Math.exp(-s * s / 50) * Math.cos(0.72 * s); }
+        return function (ctx, w, h, t, u) {
+            t = ((t % T) + T) % T;
+            var W = w / h, fade = 1 - smooth((t - T + 110) / 90), i, k, x, y;
+            function px(e) { return (W / 2 - 0.05 + 1.15 * e.x) * h; }
+            function py(e) { return (0.93 - 0.42 * e.z) * h; }
+            ctx.fillStyle = PAPER; ctx.fillRect(0, 0, w, h);
+            // The ground: layers that darken with depth.
+            ctx.save(); ctx.beginPath(); ctx.moveTo(0, h);
+            for (i = 0; i <= 60; i++) ctx.lineTo(w * i / 60, h * ground(W * i / 60));
+            ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = ROCK[0]; ctx.fill(); ctx.clip();
+            for (k = 1; k < ROCK.length; k++) {
+                ctx.beginPath(); ctx.moveTo(0, h);
+                for (i = 0; i <= 60; i++) { x = W * i / 60; ctx.lineTo(w * i / 60, h * (GROUND + 0.095 * k + 0.02 * Math.sin(2.2 * x + 0.9 * k) + 0.008 * Math.sin(6 * x - 1.7 * k))); }
+                ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = ROCK[k]; ctx.fill();
+            }
+            // Wavefronts of the larger events: P in blue, S in orange behind it.
+            BIG.forEach(function (e) {
+                var s = t - e.t; if (s < 0) return;
+                [[VP, '120,180,245', 0.6], [VS, '240,165,125', 0.95]].forEach(function (v) {
+                    var R = v[0] * s, o = v[2] * e.m * Math.pow(Math.max(0, 1 - R / (0.6 + 0.45 * W)), 1.4);
+                    if (o > 0.01) dot(ctx, px(e), py(e), R * h, null, 'rgba(' + v[1] + ',' + Math.min(1, o) + ')', 1.2 * u);
+                });
+            });
+            // The catalog so far, coloured by date from yellow to red. New events flash.
+            ctx.globalAlpha = fade;
+            E.forEach(function (e) {
+                var s = t - e.t; if (s < 0) return;
+                var glow = Math.exp(-s / 22), c = HEAT(e.a), q = (0.7 + 1.5 * e.m) * u;
+                if (glow > 0.03) { ctx.globalAlpha = fade * 0.4 * glow; dot(ctx, px(e), py(e), q * (2 + 3 * e.m), c); ctx.globalAlpha = fade; }
+                dot(ctx, px(e), py(e), q * (1 + 0.6 * glow), c, e.m > 0.7 ? 'rgba(23,21,63,0.6)' : null, 0.6 * u);
+            });
+            ctx.globalAlpha = 1; ctx.restore();
+            // The stations: each trace runs upward from now to the past, so one event writes a curved arrival across them.
+            var n = Math.max(8, Math.round(W / 0.075)), near = BIG.filter(function (e) { return t > e.t && t - e.t < 420; });
+            for (k = 0; k < n; k++) {
+                x = (k + 0.5) / n * W; y = ground(x) - 0.03;
+                var pts = [], now = 0, d = near.map(function (e) { return Math.hypot(x - px(e) / h, y - py(e) / h); });
+                for (i = 0; y - i * 0.0055 > -0.01; i++) {
+                    var past = t - i * 0.0055 / UP, v = 0;
+                    for (var j = 0; j < near.length; j++) {
+                        var s0 = past - near[j].t, g0 = near[j].m / (0.55 + d[j]);
+                        v += g0 * (0.45 * wave(s0 - d[j] / VP) + wave(s0 - d[j] / VS));
+                    }
+                    if (!i) now = Math.abs(v);
+                    pts.push([(x + 0.034 * clamp(v, -1.5, 1.5)) * h, (y - i * 0.0055) * h]);
+                }
+                path(ctx, pts, 'rgba(35,28,82,0.85)', 0.75 * u);
+                var X = x * h, Y = ground(x) * h, z = 3.1 * u;
+                ctx.beginPath(); ctx.moveTo(X, Y - 1.7 * z); ctx.lineTo(X + z, Y); ctx.lineTo(X - z, Y); ctx.closePath(); ctx.fillStyle = now > 0.22 ? ORANGE : PURPLE; ctx.fill();
+            }
         };
     });
 
