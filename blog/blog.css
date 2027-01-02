@@ -642,13 +642,14 @@ canvas.post-art.blog-thumb {
 }
 
 /* Covers on the publications page (blog/demos/pub-art.js) */
-li.publication-item { display: flow-root; }
-.pub-thumb { float: right; width: 220px; margin-left: 1.75rem; }
+li.publication-item { display: flow-root; padding-left: calc(220px + 1.5rem); }
+.pub-thumb { float: left; width: 220px; margin-left: calc(-220px - 1.5rem); }
 .pub-thumb canvas.post-art { height: 140px; }
 .pub { grid-template-columns: 220px minmax(0, 1fr); }
 .pub > .pub-thumb { float: none; margin: 0; }
 
 @media screen and (max-width: 768px) {
+    li.publication-item { padding-left: 0; }
     .pub-thumb { float: none; display: block; width: auto; max-width: 360px; margin: 0 0 0.8rem; }
     .pub-thumb canvas.post-art { height: 160px; }
     .pub { grid-template-columns: 1fr; }
